@@ -33,7 +33,7 @@ const fotos = await Promise.all(
         src: mod.default,
         grande: grande.src,
         pie: pies[nombre] ?? '',
-        alt: `Foto ${i + 1} de ${boda.novia.apodo} y ${boda.novio.apodo}${pies[nombre] ? `: ${pies[nombre]}` : ''}`,
+        alt: `Foto ${i + 1} de ${boda.novio.apodo} y ${boda.novia.apodo}${pies[nombre] ? `: ${pies[nombre]}` : ''}`,
         giro: [-2.5, 1.8, -1.2, 2.4, -1.8, 1.2][i % 6],
       };
     }),

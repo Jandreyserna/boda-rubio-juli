@@ -8,18 +8,6 @@ const { novia, novio, frase, invitacion } = boda;
 
 const personas = [
   {
-    clase: 'p-juli',
-    rol: 'La novia',
-    ...novia,
-    tonos: [
-      ['Merlot', '#3f0b17'],
-      ['Vinotinto', '#73192d'],
-      ['Granate', '#8c2a3f'],
-      ['Rosa vino', '#b5677a'],
-      ['Malva', '#e7c9cf'],
-    ],
-  },
-  {
     clase: 'p-juan',
     rol: 'El novio',
     ...novio,
@@ -31,6 +19,18 @@ const personas = [
       ['Azul niebla', '#dfe7f0'],
     ],
   },
+  {
+    clase: 'p-juli',
+    rol: 'La novia',
+    ...novia,
+    tonos: [
+      ['Merlot', '#3f0b17'],
+      ['Vinotinto', '#73192d'],
+      ['Granate', '#8c2a3f'],
+      ['Rosa vino', '#b5677a'],
+      ['Malva', '#e7c9cf'],
+    ],
+  },
 ];
 ---
 
@@ -39,7 +39,7 @@ const personas = [
     <header class="encabezado revelar">
       <span class="kicker">Los novios</span>
       <h2 id="novios-titulo" class="titulo">Dos colores, una historia</h2>
-      <p class="subtitulo">Ella, vinotinto. Él, azul. Juntos, todos los tonos.</p>
+      <p class="subtitulo">Él, azul. Ella, vinotinto. Juntos, todos los tonos.</p>
     </header>
 
     <div class="pareja">
@@ -137,11 +137,11 @@ const personas = [
     text-align: center;
   }
 
-  .p-juli {
+  .p-juan {
     grid-column: 1;
     grid-row: 1;
   }
-  .p-juan {
+  .p-juli {
     grid-column: 3;
     grid-row: 1;
   }
@@ -267,7 +267,7 @@ const personas = [
     flex: 1;
     min-height: 140px;
     border-radius: 3px;
-    background: linear-gradient(var(--vino-700), var(--vino-400), var(--azul-300), var(--azul-700));
+    background: linear-gradient(var(--azul-700), var(--azul-300), var(--vino-400), var(--vino-700));
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
   }
 
@@ -386,7 +386,7 @@ const personas = [
       padding: 1.2rem 0;
     }
 
-    .p-juan {
+    .p-juli {
       order: 2;
     }
 

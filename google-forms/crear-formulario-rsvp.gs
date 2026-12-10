@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  Formulario de confirmación de asistencia · Boda Juli & Juan
+ *  Formulario de confirmación de asistencia · Boda Juan & Juli
  * ============================================================
  *
  *  Este script crea, en TU cuenta de Google:
@@ -26,8 +26,8 @@
 
 // ----------------------------- CONFIG -----------------------------
 const CONFIG = {
-  titulo: 'Juli & Juan · Confirmación de asistencia',
-  fechaBoda: 'viernes 17 de septiembre de 2027',
+  titulo: 'Juan & Juli · Confirmación de asistencia',
+  fechaBoda: 'viernes 17 de septiembre de 2027, 4:30 p. m.',
   lugar: 'Hotel Ciela, Coveñas (Sucre)',
   // Completa la frase 'Por favor, confírmanos tu asistencia ___.'
   fechaLimite: 'a más tardar en agosto de 2027',
@@ -69,7 +69,7 @@ function crearFormulario() {
     )
     .setConfirmationMessage(
       '¡Gracias por confirmar! 💕\n\nTu respuesta nos llegó y nos hace muy felices. ' +
-        `Recuerda que toda la información está en ${CONFIG.urlPagina}\n\nCon cariño, Juli & Juan.`,
+        `Recuerda que toda la información está en ${CONFIG.urlPagina}\n\nCon cariño, Juan & Juli.`,
     )
     .setProgressBar(true)
     .setCollectEmail(false)
@@ -132,7 +132,7 @@ function crearFormulario() {
   // ---------- Sección 3 · Mensaje para los novios ----------
   const paginaMensaje = form
     .addPageBreakItem()
-    .setTitle('✍️ Un mensaje para Juli & Juan')
+    .setTitle('✍️ Un mensaje para Juan & Juli')
     .setHelpText('Opcional, pero nos encantará leerte.');
 
   const mensaje = form.addParagraphTextItem().setTitle('Escríbenos algo bonito');
@@ -144,7 +144,7 @@ function crearFormulario() {
   ]);
 
   // ---------- Hoja de respuestas ----------
-  const hoja = SpreadsheetApp.create('Respuestas · Boda Juli & Juan');
+  const hoja = SpreadsheetApp.create('Respuestas · Boda Juan & Juli');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, hoja.getId());
 
   // ---------- Aviso por correo ----------
@@ -232,5 +232,5 @@ function alRecibirRespuesta(e) {
     ? CONFIG.correosNotificacion.join(',')
     : Session.getEffectiveUser().getEmail();
 
-  MailApp.sendEmail({ to: destinatarios, subject: asunto, htmlBody: html, name: 'Boda Juli & Juan' });
+  MailApp.sendEmail({ to: destinatarios, subject: asunto, htmlBody: html, name: 'Boda Juan & Juli' });
 }

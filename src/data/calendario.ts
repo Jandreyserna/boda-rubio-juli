@@ -8,7 +8,7 @@ export function eventoCalendario() {
   if (!fechaBoda) return null;
 
   const { ceremonia, recepcion, novia, novio, ciudad } = boda;
-  const titulo = `Boda de ${novia.apodo} & ${novio.apodo}`;
+  const titulo = `Boda de ${novio.apodo} & ${novia.apodo}`;
   const lugar = [ceremonia.lugar, ceremonia.direccion, ciudad].filter(Boolean).join(', ');
   const descripcion = mismoLugar
     ? `¡Nos casamos! Ceremonia y recepción en ${ceremonia.lugar}.`

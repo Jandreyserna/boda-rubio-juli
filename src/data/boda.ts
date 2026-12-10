@@ -12,7 +12,7 @@ export type Icono = 'anillos' | 'copas' | 'camara' | 'cena' | 'baile' | 'fiesta'
 
 export const boda = {
   novia: {
-    nombre: 'Juliana Sofía Valencia Henao',
+    nombre: 'Juliana Sofia Valencia Henao',
     apodo: 'Juli',
     color: 'el vinotinto',
   },
@@ -29,7 +29,7 @@ export const boda = {
    * Cuando sepan la hora, cámbienla al segundo formato y la cuenta regresiva
    * y el calendario la usarán.
    */
-  fecha: '2027-09-17',
+  fecha: '2027-09-17T16:30:00-05:00',
   /** Duración aproximada del evento (horas), para el calendario cuando haya hora. */
   duracionHoras: 8,
   ciudad: 'Coveñas, Sucre',
@@ -49,7 +49,7 @@ export const boda = {
     titulo: 'Ceremonia',
     lugar: 'Hotel Ciela',
     direccion: 'Calle 6 #12-460, Primera Ensenada, sector Punta Piedra',
-    hora: '', // texto libre, ej. '4:00 p. m.'
+    hora: '4:30 p. m.',
     /** Lo que escribirían en el buscador de Google Maps (se usa para el mapa y para "Cómo llegar"). */
     mapa: 'Ciela Hotel - Coveñas, CL 6 #12-460, Coveñas, Sucre',
     /** Opcional: enlace del lugar copiado desde la app de Google Maps (botón "Abrir en Google Maps"). */
@@ -66,7 +66,7 @@ export const boda = {
 
   /** Momentos del día. icono: anillos | copas | camara | cena | baile | fiesta | luna | carta */
   itinerario: [
-    { hora: '', titulo: 'Ceremonia', descripcion: 'El momento en que nos daremos el “sí”.', icono: 'anillos' },
+    { hora: '4:30 p. m.', titulo: 'Ceremonia', descripcion: 'El momento en que nos daremos el “sí”.', icono: 'anillos' },
     { hora: '', titulo: 'Fotos y cóctel de bienvenida', descripcion: 'Un brindis y muchos abrazos.', icono: 'copas' },
     { hora: '', titulo: 'Cena', descripcion: 'Compartiremos la mesa con quienes más queremos.', icono: 'cena' },
     { hora: '', titulo: 'Primer baile', descripcion: 'Nuestro primer baile como esposos.', icono: 'baile' },
@@ -78,7 +78,7 @@ export const boda = {
     descripcion: 'Te invitamos a vestir colores pasteles, tierra o neutros.',
     prendas: [
       { para: 'Ellas', texto: 'Vestido largo' },
-      { para: 'Ellos', texto: 'Pantalón largo, no bermudas' },
+      { para: 'Ellos', texto: 'Pantalón largo' },
     ],
     /** Paletas de inspiración: [nombre del tono, color]. */
     paletas: [
@@ -157,15 +157,15 @@ export const boda = {
 
     /**
      * WhatsApp para confirmar. `numero` con indicativo (57) y sin espacios.
-     * `nombre` es opcional: si lo ponen, el botón dirá "Escribirle a Juli", por ejemplo.
+     * `nombre` es opcional: aparece en el botón junto al número.
      */
     whatsapp: [
-      { nombre: '', numero: '573145129509' },
-      { nombre: '', numero: '573128579965' },
+      { nombre: 'Juan', numero: '573128579965' },
+      { nombre: 'Juli', numero: '573145129509' },
     ],
   },
 
-  hashtag: '#JuliYJuan',
+  hashtag: '#JuanYJuli',
 };
 
 // ---------- utilidades (no es necesario editar) ----------

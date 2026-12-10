@@ -9,7 +9,7 @@ const f = fechaPartes();
   <div class="pie-monograma" aria-hidden="true">
     <span>J</span><em>&</em><span>J</span>
   </div>
-  <p class="pie-nombres">{boda.novia.apodo} & {boda.novio.apodo}</p>
+  <p class="pie-nombres">{boda.novio.apodo} & {boda.novia.apodo}</p>
   {f && <p class="pie-fecha">{f.numerica}</p>}
   <Ornamento class="pie-orn" />
   {boda.hashtag && <p class="pie-hashtag">Comparte tus fotos con <strong>{boda.hashtag}</strong></p>}
@@ -42,10 +42,10 @@ const f = fechaPartes();
   }
 
   .pie-monograma span:first-child {
-    color: var(--vino-400);
+    color: var(--azul-300);
   }
   .pie-monograma span:last-child {
-    color: var(--azul-300);
+    color: var(--vino-400);
   }
   .pie-monograma em {
     font-style: normal;

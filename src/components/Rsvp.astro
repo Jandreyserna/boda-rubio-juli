@@ -18,13 +18,13 @@ const config = {
   maxPersonas: rsvp.maxPersonas,
 };
 const mensajeWa = encodeURIComponent(
-  `¡Hola ${novia.apodo} y ${novio.apodo}! Quiero confirmar mi asistencia a su boda. Mi nombre es: `,
+  `¡Hola ${novio.apodo} y ${novia.apodo}! Quiero confirmar mi asistencia a su boda. Mi nombre es: `,
 );
 const whatsapps = rsvp.whatsapp
   .filter((w) => w.numero)
   .map((w) => ({
     url: `https://wa.me/${w.numero.replace(/\D/g, '')}?text=${mensajeWa}`,
-    etiqueta: w.nombre ? `Escribirle a ${w.nombre}` : telefonoLegible(w.numero),
+    etiqueta: w.nombre ? `${w.nombre} · ${telefonoLegible(w.numero)}` : telefonoLegible(w.numero),
   }));
 const hayFormulario = rsvpEmbebido || Boolean(rsvp.formularioUrl);
 ---
@@ -150,7 +150,7 @@ const hayFormulario = rsvpEmbebido || Boolean(rsvp.formularioUrl);
               </fieldset>
 
               <fieldset class="paso" data-paso="mensaje" hidden>
-                <legend>Un mensaje para {novia.apodo} y {novio.apodo}</legend>
+                <legend>Un mensaje para {novio.apodo} y {novia.apodo}</legend>
                 <label class="campo">
                   <span>
                     Escríbenos algo bonito <small>(opcional)</small>
@@ -251,7 +251,7 @@ const hayFormulario = rsvpEmbebido || Boolean(rsvp.formularioUrl);
     maxPersonas: number;
   };
 
-  const CLAVE = 'rsvp-juli-y-juan';
+  const CLAVE = 'rsvp-juan-y-juli';
   const form = document.querySelector<HTMLFormElement>('.rsvp-form');
 
   if (form) {

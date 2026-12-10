@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import foto from '../assets/fotos/dsc_0240.jpg';
+import foto from '../assets/fotos/dsc_0285.jpg';
 import Ornamento from './Ornamento.astro';
 import { boda, fechaPartes } from '../data/boda';
 
@@ -26,7 +26,7 @@ const lineaInferior = (f && !f.hora && municipio ? [lugar] : [lugar, ciudad]).fi
       <div class="camafeo-marco">
         <Image
           src={foto}
-          alt={`${novia.apodo} y ${novio.apodo} sonríen mostrando el anillo de compromiso`}
+          alt={`${novio.apodo} y ${novia.apodo} abrazados, riendo juntos`}
           widths={[360, 540, 720]}
           sizes="(max-width: 860px) 62vw, 380px"
           loading="eager"
@@ -42,14 +42,14 @@ const lineaInferior = (f && !f.hora && municipio ? [lugar] : [lugar, ciudad]).fi
     <div class="hero-texto">
       <p class="kicker hero-anim" style="--i: 0">Nos casamos</p>
       <h1 id="hero-titulo" class="hero-nombres hero-anim" style="--i: 1">
-        <span class="n-juli">{novia.apodo}</span>
-        <span class="n-amp">&</span>
         <span class="n-juan">{novio.apodo}</span>
+        <span class="n-amp">&</span>
+        <span class="n-juli">{novia.apodo}</span>
       </h1>
       <p class="nombres-completos hero-anim" style="--i: 2">
-        <span>{novia.nombre}</span>
-        <span class="y">y</span>
         <span>{novio.nombre}</span>
+        <span class="y">y</span>
+        <span>{novia.nombre}</span>
       </p>
 
       <div class="hero-anim" style="--i: 3"><Ornamento /></div>

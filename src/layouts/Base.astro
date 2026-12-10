@@ -14,9 +14,9 @@ import { getImage } from 'astro:assets';
 import fotoCompartir from '../assets/fotos/dsc_0249.jpg';
 import { boda, fechaLarga } from '../data/boda';
 
-const titulo = `${boda.novia.apodo} & ${boda.novio.apodo} · ¡Nos casamos!`;
+const titulo = `${boda.novio.apodo} & ${boda.novia.apodo} · ¡Nos casamos!`;
 const fecha = fechaLarga();
-const descripcion = `${boda.novia.nombre} y ${boda.novio.nombre} te invitan a celebrar su boda${fecha ? ` el ${fecha.toLowerCase()}` : ''}. Confirma tu asistencia aquí.`;
+const descripcion = `${boda.novio.nombre} y ${boda.novia.nombre} te invitan a celebrar su boda${fecha ? ` el ${fecha.toLowerCase()}` : ''}. Confirma tu asistencia aquí.`;
 
 const og = await getImage({ src: fotoCompartir, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
 const ogUrl = Astro.site ? new URL(og.src, Astro.site).href : og.src;

@@ -1,8 +1,8 @@
-# 💍 Juli & Juan · Página de la boda
+# 💍 Juan & Juli · Página de la boda
 
-Página web de la boda de **Juliana Sofía Valencia Henao** y **Juan David Rubio Suaza**, hecha con [Astro](https://astro.build) y publicada gratis en GitHub Pages.
+Página web de la boda de **Juan David Rubio Suaza** y **Juliana Sofia Valencia Henao**, hecha con [Astro](https://astro.build) y publicada gratis en GitHub Pages.
 
-Diseño vintage en papel antiguo, con los colores favoritos de los novios: **vinotinto** (Juli) y **azul en todos sus tonos** (Juan).
+Diseño vintage en papel antiguo, con los colores favoritos de los novios: **azul en todos sus tonos** (Juan) y **vinotinto** (Juli).
 
 🔗 **https://jandreyserna.github.io/boda-rubio-juli/**
 

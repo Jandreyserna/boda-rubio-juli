@@ -13,7 +13,7 @@ En los dos casos **los novios reciben un correo** cada vez que alguien responde,
 
 ## 1. Crear el formulario (una sola vez, ~5 minutos)
 
-1. Entra a **https://script.google.com** con la cuenta de Google de Juli o de Juan → **Nuevo proyecto**.
+1. Entra a **https://script.google.com** con la cuenta de Google de Juan o de Juli → **Nuevo proyecto**.
 2. Borra el contenido y pega todo el archivo [`crear-formulario-rsvp.gs`](./crear-formulario-rsvp.gs).
 3. Edita el bloque `CONFIG` del principio:
    - `fechaBoda`, `lugar`, `fechaLimite` (ya vienen con los datos de la boda; revísalos)
@@ -65,7 +65,7 @@ Y en **Configuración → Respuestas** pueden activar *"Recibir notificaciones p
    - "Sí, ¡allí estaré!" → continúa a la sección 2
    - "Lo siento, no podré asistir" → salta a la sección 3
 2. **🥂 Detalles de tu asistencia** — número de personas (máx. configurable), nombres de acompañantes, preferencias alimentarias, alergias y la canción que no puede faltar.
-3. **✍️ Un mensaje para Juli & Juan** — texto libre opcional.
+3. **✍️ Un mensaje para Juan & Juli** — texto libre opcional.
 
 ## Preguntas frecuentes
 
