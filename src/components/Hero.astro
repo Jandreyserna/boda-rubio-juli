@@ -6,6 +6,12 @@ import { boda, fechaPartes } from '../data/boda';
 
 const { novia, novio, ciudad } = boda;
 const f = fechaPartes();
+// Sin hora confirmada, el lado derecho de la fecha muestra el municipio y debajo va el lugar
+const municipio = ciudad.split(',')[0];
+const ladoDerecho = f?.hora || municipio;
+const lugar = boda.ceremonia.lugar !== 'Por confirmar' ? boda.ceremonia.lugar : '';
+// (si el municipio ya aparece al lado de la fecha, no se repite)
+const lineaInferior = (f && !f.hora && municipio ? [lugar] : [lugar, ciudad]).filter(Boolean).join(' · ');
 ---
 
 <section id="inicio" class="hero" tabindex="-1" aria-labelledby="hero-titulo">
@@ -57,7 +63,7 @@ const f = fechaPartes();
               <span class="fecha-dia">{f.dia}</span>
               <span class="fecha-anio">{f.anio}</span>
             </span>
-            <span class="fecha-lado">{f.hora}</span>
+            {ladoDerecho && <span class="fecha-lado">{ladoDerecho}</span>}
           </p>
         ) : (
           <p class="fecha-pendiente hero-anim" style="--i: 4">
@@ -65,7 +71,7 @@ const f = fechaPartes();
           </p>
         )
       }
-      {ciudad && <p class="ciudad hero-anim" style="--i: 5">{ciudad}</p>}
+      {lineaInferior && <p class="ciudad hero-anim" style="--i: 5">{lineaInferior}</p>}
 
       <div class="hero-acciones hero-anim" style="--i: 6">
         <a class="btn" href="#rsvp">Confirmar asistencia</a>

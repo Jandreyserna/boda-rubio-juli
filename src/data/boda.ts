@@ -4,9 +4,8 @@
  * Cambien los textos entre comillas y guarden. Al subir los cambios a GitHub
  * la página se vuelve a publicar sola en uno o dos minutos.
  *
- * Los campos con "Por confirmar" o vacíos ('') son datos que aún faltan
- * (fecha, lugares, horas...). Mientras estén vacíos, la página muestra
- * "Por confirmar" y oculta la cuenta regresiva y el botón de calendario.
+ * Los campos vacíos ('') son datos que aún faltan (por ejemplo, las horas).
+ * Mientras estén vacíos, la página muestra "Por confirmar".
  */
 
 export type Icono = 'anillos' | 'copas' | 'camara' | 'cena' | 'baile' | 'fiesta' | 'luna' | 'carta';
@@ -24,14 +23,16 @@ export const boda = {
   },
 
   /**
-   * Fecha y hora en que empieza la ceremonia, con la zona horaria de Colombia (-05:00).
-   * Ejemplo: '2027-06-12T16:00:00-05:00'.  Déjenla en '' mientras no esté confirmada.
+   * Fecha de la boda. Dos formatos posibles:
+   *   - Solo el día:        '2027-09-17'
+   *   - Día y hora (Colombia, -05:00): '2027-09-17T16:00:00-05:00'
+   * Cuando sepan la hora, cámbienla al segundo formato y la cuenta regresiva
+   * y el calendario la usarán.
    */
-  fecha: '',
-  /** Duración aproximada del evento (horas), para el recordatorio en el calendario. */
+  fecha: '2027-09-17',
+  /** Duración aproximada del evento (horas), para el calendario cuando haya hora. */
   duracionHoras: 8,
-  /** Ciudad o municipio, ej. 'Medellín, Antioquia'. */
-  ciudad: '',
+  ciudad: 'Coveñas, Sucre',
 
   invitacion:
     'Con la alegría de nuestras familias, tenemos el honor de invitarte a celebrar el día en que uniremos nuestras vidas.',
@@ -40,20 +41,24 @@ export const boda = {
     autor: 'Antoine de Saint-Exupéry',
   },
 
+  /**
+   * Si la ceremonia y la recepción tienen el mismo `lugar` y `mapa`,
+   * la página las muestra juntas en una sola tarjeta y un solo mapa.
+   */
   ceremonia: {
     titulo: 'Ceremonia',
-    lugar: 'Por confirmar',
-    direccion: '',
+    lugar: 'Hotel Ciela',
+    direccion: 'Calle 6 #12-460, Primera Ensenada, sector Punta Piedra',
     hora: '', // texto libre, ej. '4:00 p. m.'
-    /** Lo que escribirían en el buscador de Google Maps, ej. 'Parroquia Santa Gertrudis, Envigado'. */
-    mapa: '',
+    /** Lo que escribirían en el buscador de Google Maps. */
+    mapa: 'Ciela Hotel & Beach Club, Coveñas, Sucre',
   },
   recepcion: {
     titulo: 'Recepción',
-    lugar: 'Por confirmar',
-    direccion: '',
+    lugar: 'Hotel Ciela',
+    direccion: 'Calle 6 #12-460, Primera Ensenada, sector Punta Piedra',
     hora: '',
-    mapa: '',
+    mapa: 'Ciela Hotel & Beach Club, Coveñas, Sucre',
   },
 
   /** Momentos del día. icono: anillos | copas | camara | cena | baile | fiesta | luna | carta */
@@ -66,24 +71,58 @@ export const boda = {
   ] as { hora: string; titulo: string; descripcion: string; icono: Icono }[],
 
   vestimenta: {
-    estilo: 'Formal',
-    descripcion:
-      'Queremos verte elegante y cómodo para celebrar toda la noche. Ellas: vestido largo o de coctel. Ellos: traje y corbata.',
+    estilo: 'Tonos suaves',
+    descripcion: 'Te invitamos a vestir colores pasteles, tierra o neutros.',
+    prendas: [
+      { para: 'Ellas', texto: 'Vestido largo' },
+      { para: 'Ellos', texto: 'Pantalón largo, no bermudas' },
+    ],
+    /** Paletas de inspiración: [nombre del tono, color]. */
+    paletas: [
+      {
+        nombre: 'Pasteles',
+        tonos: [
+          ['Rosa palo', '#efc8cc'],
+          ['Lavanda', '#d6cbe8'],
+          ['Celeste', '#c4dcef'],
+          ['Menta', '#cbe6d4'],
+          ['Durazno', '#f4d0b8'],
+        ],
+      },
+      {
+        nombre: 'Tierra',
+        tonos: [
+          ['Terracota', '#bf6e4f'],
+          ['Camel', '#c19a6b'],
+          ['Mostaza', '#c9a24a'],
+          ['Oliva', '#8a8a5c'],
+          ['Café', '#7a5a43'],
+        ],
+      },
+      {
+        nombre: 'Neutros',
+        tonos: [
+          ['Arena', '#e2d3bb'],
+          ['Beige', '#d6c3a3'],
+          ['Caqui', '#bfae8a'],
+          ['Gris perla', '#cdccc7'],
+          ['Topo', '#a08f80'],
+        ],
+      },
+    ] as { nombre: string; tonos: [string, string][] }[],
     /** Colores que pedimos evitar. */
-    reservados: [{ nombre: 'Blanco', hex: '#ffffff', nota: 'reservado para la novia' }],
+    evitar: [{ nombre: 'Negro', hex: '#151313' }],
   },
 
-  regalos: {
-    titulo: 'Lluvia de sobres',
+  compania: {
+    titulo: 'Tu compañía',
     texto:
-      'Tu presencia es nuestro mejor regalo. Si deseas tener un detalle con nosotros, el día de la boda habrá un buzón para la lluvia de sobres.',
-    /** Opcional: datos de una cuenta bancaria. Déjenlo vacío para no mostrarlo. */
-    cuenta: { banco: '', tipo: '', numero: '', titular: '' },
+      'Lo más valioso para nosotros es compartir este día contigo. Tu presencia, tu cariño y tu alegría son todo lo que deseamos.',
   },
 
   rsvp: {
-    /** Fecha límite para confirmar, en texto. Ej. '15 de mayo de 2027'. */
-    fechaLimite: '',
+    /** Completa la frase "Por favor, confírmanos ___." Ej. 'antes del 15 de agosto de 2027'. */
+    fechaLimite: 'a más tardar en agosto de 2027',
     /** Máximo de personas que puede registrar cada invitación (incluyéndose). */
     maxPersonas: 4,
 
@@ -113,8 +152,14 @@ export const boda = {
     },
     // ↑↑↑ ------------------------------------------------------------------ ↑↑↑
 
-    /** Opcional: WhatsApp para confirmar, con indicativo y sin espacios. Ej. '573001234567'. */
-    whatsapp: '',
+    /**
+     * WhatsApp para confirmar. `numero` con indicativo (57) y sin espacios.
+     * `nombre` es opcional: si lo ponen, el botón dirá "Escribirle a Juli", por ejemplo.
+     */
+    whatsapp: [
+      { nombre: '', numero: '573145129509' },
+      { nombre: '', numero: '573128579965' },
+    ],
   },
 
   hashtag: '#JuliYJuan',
@@ -123,8 +168,16 @@ export const boda = {
 // ---------- utilidades (no es necesario editar) ----------
 
 const zona = 'America/Bogota';
+const soloDia = /^\d{4}-\d{2}-\d{2}$/.test(boda.fecha);
 
-export const fechaBoda = boda.fecha ? new Date(boda.fecha) : null;
+/** true si `fecha` incluye la hora de inicio. */
+export const tieneHora = Boolean(boda.fecha) && !soloDia;
+
+/** Inicio de la boda (si solo hay día, la medianoche de ese día en Colombia). */
+export const fechaBoda = boda.fecha ? new Date(soloDia ? `${boda.fecha}T00:00:00-05:00` : boda.fecha) : null;
+
+export const mismoLugar =
+  boda.ceremonia.lugar === boda.recepcion.lugar && boda.ceremonia.mapa === boda.recepcion.mapa;
 
 export function fechaLarga(d: Date | null = fechaBoda) {
   if (!d) return '';
@@ -146,10 +199,14 @@ export function fechaPartes(d: Date | null = fechaBoda) {
     dia: f({ day: 'numeric' }),
     mes: f({ month: 'long' }),
     anio: f({ year: 'numeric' }),
-    hora: f({ hour: 'numeric', minute: '2-digit', hour12: true }),
+    hora: tieneHora ? f({ hour: 'numeric', minute: '2-digit', hour12: true }) : '',
     numerica: [f({ day: '2-digit' }), f({ month: '2-digit' }), f({ year: 'numeric' })].join(' · '),
   };
 }
+
+/** Número de WhatsApp en formato legible: 314 512 9509 */
+export const telefonoLegible = (n: string) =>
+  n.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
 
 export const rsvpEmbebido = Boolean(
   boda.rsvp.envioUrl && boda.rsvp.campos.nombre && boda.rsvp.campos.asistencia,

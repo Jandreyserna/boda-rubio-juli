@@ -1,29 +1,31 @@
 import type { APIRoute } from 'astro';
-import { boda, fechaBoda } from '../data/boda';
+import { boda } from '../data/boda';
+import { eventoCalendario } from '../data/calendario';
 
 /** Archivo de calendario (.ics) para Apple Calendar, Outlook, etc. */
 export const GET: APIRoute = () => {
-  const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const esc = (t: string) => t.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+  const ahora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
   const lineas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Boda Juli y Juan//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
 
-  if (fechaBoda) {
-    const fin = new Date(fechaBoda.getTime() + boda.duracionHoras * 3600_000);
-    const lugar = [boda.ceremonia.lugar, boda.ceremonia.direccion].filter(Boolean).join(', ');
+  const ev = eventoCalendario();
+  if (ev) {
+    const inicio = ev.todoElDia ? `DTSTART;VALUE=DATE:${ev.inicio}` : `DTSTART:${ev.inicio}`;
+    const fin = ev.todoElDia ? `DTEND;VALUE=DATE:${ev.fin}` : `DTEND:${ev.fin}`;
     lineas.push(
       'BEGIN:VEVENT',
-      `UID:boda-juli-juan-${utc(fechaBoda)}@invitacion`,
-      `DTSTAMP:${utc(new Date())}`,
-      `DTSTART:${utc(fechaBoda)}`,
-      `DTEND:${utc(fin)}`,
-      `SUMMARY:${esc(`Boda de ${boda.novia.apodo} & ${boda.novio.apodo}`)}`,
-      `DESCRIPTION:${esc(`¡Nos casamos! Ceremonia: ${boda.ceremonia.lugar}. Recepción: ${boda.recepcion.lugar}.`)}`,
-      `LOCATION:${esc(lugar)}`,
+      `UID:boda-juli-juan-${ev.inicio}@invitacion`,
+      `DTSTAMP:${ahora}`,
+      inicio,
+      fin,
+      `SUMMARY:${esc(ev.titulo)}`,
+      `DESCRIPTION:${esc(ev.descripcion)}`,
+      `LOCATION:${esc(ev.lugar)}`,
       'BEGIN:VALARM',
       'TRIGGER:-P1D',
       'ACTION:DISPLAY',
-      `DESCRIPTION:${esc('¡Mañana es la boda de Juli & Juan!')}`,
+      `DESCRIPTION:${esc(`¡Mañana es la boda de ${boda.novia.apodo} & ${boda.novio.apodo}!`)}`,
       'END:VALARM',
       'END:VEVENT',
     );

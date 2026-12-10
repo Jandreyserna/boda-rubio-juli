@@ -27,9 +27,10 @@
 // ----------------------------- CONFIG -----------------------------
 const CONFIG = {
   titulo: 'Juli & Juan · Confirmación de asistencia',
-  fechaBoda: 'Por confirmar', // ej. 'sábado 12 de junio de 2027'
-  lugar: 'Por confirmar', // ej. 'Hacienda La Esperanza, Rionegro'
-  fechaLimite: 'Por confirmar', // ej. '15 de mayo de 2027'
+  fechaBoda: 'viernes 17 de septiembre de 2027',
+  lugar: 'Hotel Ciela, Coveñas (Sucre)',
+  // Completa la frase 'Por favor, confírmanos tu asistencia ___.'
+  fechaLimite: 'a más tardar en agosto de 2027',
   maxPersonas: 4, // máximo de personas por confirmación (igual que en boda.ts)
   urlPagina: 'https://jandreyserna.github.io/boda-rubio-juli/',
 
@@ -60,7 +61,7 @@ function crearFormulario() {
         `📅 Fecha: ${CONFIG.fechaBoda}`,
         `📍 Lugar: ${CONFIG.lugar}`,
         '',
-        `Por favor, confírmanos tu asistencia antes del ${CONFIG.fechaLimite}.`,
+        `Por favor, confírmanos tu asistencia ${CONFIG.fechaLimite}.`,
         'Solo te tomará un minuto. ✨',
         '',
         `Toda la información de la boda: ${CONFIG.urlPagina}`,

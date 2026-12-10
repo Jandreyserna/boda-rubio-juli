@@ -1,29 +1,25 @@
 ---
 import Icono from './Icono.astro';
-import { boda, fechaBoda, fechaLarga, mapsComoLlegar, wazeComoLlegar } from '../data/boda';
+import { boda, fechaLarga, mismoLugar, mapsComoLlegar, wazeComoLlegar } from '../data/boda';
+import { enlaceGoogleCalendar } from '../data/calendario';
 
-const { ceremonia, recepcion, novia, novio } = boda;
+const { ceremonia, recepcion } = boda;
 const fecha = fechaLarga() || 'Por confirmar';
 
-const eventos = [
-  { id: 'ceremonia', icono: 'anillos' as const, tono: 'azul', ...ceremonia },
-  { id: 'recepcion', icono: 'copas' as const, tono: 'vino', ...recepcion },
-];
+// Si ceremonia y recepción son en el mismo lugar, se muestra una sola tarjeta
+const horaUnida =
+  ceremonia.hora && recepcion.hora && ceremonia.hora !== recepcion.hora
+    ? `Ceremonia ${ceremonia.hora} · Recepción ${recepcion.hora}`
+    : ceremonia.hora || recepcion.hora;
 
-// Enlace para Google Calendar
-let googleCal = '';
-if (fechaBoda) {
-  const fin = new Date(fechaBoda.getTime() + boda.duracionHoras * 3600_000);
-  const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: `Boda de ${novia.apodo} & ${novio.apodo}`,
-    dates: `${utc(fechaBoda)}/${utc(fin)}`,
-    details: `¡Nos casamos! Ceremonia: ${ceremonia.lugar}. Recepción: ${recepcion.lugar}.`,
-    location: [ceremonia.lugar, ceremonia.direccion].filter(Boolean).join(', '),
-  });
-  googleCal = `https://calendar.google.com/calendar/render?${params}`;
-}
+const eventos = mismoLugar
+  ? [{ id: 'ceremonia', icono: 'anillos' as const, tono: 'mixto', ...ceremonia, titulo: 'Ceremonia y recepción', hora: horaUnida }]
+  : [
+      { id: 'ceremonia', icono: 'anillos' as const, tono: 'azul', ...ceremonia },
+      { id: 'recepcion', icono: 'copas' as const, tono: 'vino', ...recepcion },
+    ];
+
+const googleCal = enlaceGoogleCalendar();
 const ics = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}boda-juli-y-juan.ics`;
 ---
 
@@ -35,7 +31,7 @@ const ics = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}boda-juli-y-juan.ic
       <p class="subtitulo">Te esperamos para compartir cada momento de este día.</p>
     </header>
 
-    <div class="tarjetas">
+    <div class:list={["tarjetas", { "tarjetas--una": eventos.length === 1 }]}>
       {
         eventos.map((e, i) => (
           <article class:list={['tarjeta', `tarjeta--${e.tono}`, 'revelar']} style={`--retraso: ${i * 0.15}s`}>
@@ -138,6 +134,37 @@ const ics = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}boda-juli-y-juan.ic
 
   .tarjeta--vino {
     --acento: var(--vino-700);
+  }
+
+  /* ceremonia y recepción juntas: vinotinto y azul a la vez */
+  .tarjeta--mixto {
+    --acento: var(--vino-700);
+    border-top: 0;
+  }
+
+  .tarjeta--mixto::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background: linear-gradient(90deg, var(--vino-700), var(--vino-400) 40%, var(--azul-300) 60%, var(--azul-700));
+  }
+
+  .tarjeta--mixto .tarjeta-icono {
+    background: linear-gradient(135deg, var(--vino-700) 45%, var(--azul-700) 55%);
+  }
+
+  .tarjeta--mixto h3 {
+    background: linear-gradient(90deg, var(--vino-700), var(--azul-700));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-inline: 0.15em;
+  }
+
+  .tarjetas--una {
+    grid-template-columns: minmax(0, 36rem);
+    justify-content: center;
   }
 
   .tarjeta-icono {

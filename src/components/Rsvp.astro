@@ -7,7 +7,7 @@
  */
 import Icono from './Icono.astro';
 import Ornamento from './Ornamento.astro';
-import { boda, rsvpEmbebido } from '../data/boda';
+import { boda, rsvpEmbebido, telefonoLegible } from '../data/boda';
 
 const { rsvp, novia, novio } = boda;
 const config = {
@@ -17,11 +17,16 @@ const config = {
   opciones: rsvp.opciones,
   maxPersonas: rsvp.maxPersonas,
 };
-const whatsappUrl = rsvp.whatsapp
-  ? `https://wa.me/${rsvp.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-      `¡Hola ${novia.apodo} y ${novio.apodo}! Quiero confirmar mi asistencia a su boda. Mi nombre es: `,
-    )}`
-  : '';
+const mensajeWa = encodeURIComponent(
+  `¡Hola ${novia.apodo} y ${novio.apodo}! Quiero confirmar mi asistencia a su boda. Mi nombre es: `,
+);
+const whatsapps = rsvp.whatsapp
+  .filter((w) => w.numero)
+  .map((w) => ({
+    url: `https://wa.me/${w.numero.replace(/\D/g, '')}?text=${mensajeWa}`,
+    etiqueta: w.nombre ? `Escribirle a ${w.nombre}` : telefonoLegible(w.numero),
+  }));
+const hayFormulario = rsvpEmbebido || Boolean(rsvp.formularioUrl);
 ---
 
 <section id="rsvp" class="seccion seccion--vino rsvp" aria-labelledby="rsvp-titulo">
@@ -32,7 +37,7 @@ const whatsappUrl = rsvp.whatsapp
       <p class="subtitulo">
         {
           rsvp.fechaLimite
-            ? `Por favor, confírmanos antes del ${rsvp.fechaLimite}.`
+            ? `Por favor, confírmanos ${rsvp.fechaLimite}. ¡Nos ayuda muchísimo con la organización!`
             : 'Por favor, confírmanos lo antes posible. ¡Nos ayuda muchísimo con la organización!'
         }
       </p>
@@ -191,6 +196,17 @@ const whatsappUrl = rsvp.whatsapp
                   Confirmar asistencia <Icono nombre="flecha" />
                 </a>
               </>
+            ) : whatsapps.length > 0 ? (
+              <>
+                <p>Escríbenos por WhatsApp a cualquiera de estos números con tu nombre y el de tus acompañantes.</p>
+                <div class="wa-botones">
+                  {whatsapps.map((w) => (
+                    <a class="btn btn--wa" href={w.url} target="_blank" rel="noopener">
+                      <Icono nombre="whatsapp" /> {w.etiqueta}
+                    </a>
+                  ))}
+                </div>
+              </>
             ) : (
               <p>El formulario de confirmación estará disponible muy pronto.</p>
             )}
@@ -199,17 +215,25 @@ const whatsappUrl = rsvp.whatsapp
       }
 
       {
-        (whatsappUrl || (rsvpEmbebido && rsvp.formularioUrl)) && (
+        hayFormulario && (whatsapps.length > 0 || (rsvpEmbebido && rsvp.formularioUrl)) && (
           <div class="alternativas">
             {rsvpEmbebido && rsvp.formularioUrl && (
               <a href={rsvp.formularioUrl} target="_blank" rel="noopener">
                 Abrir el formulario de Google
               </a>
             )}
-            {whatsappUrl && (
-              <a href={whatsappUrl} target="_blank" rel="noopener" class="wa">
-                <Icono nombre="whatsapp" /> Confirmar por WhatsApp
-              </a>
+            {whatsapps.length > 0 && (
+              <span class="wa">
+                <Icono nombre="whatsapp" /> O por WhatsApp:
+                {whatsapps.map((w, i) => (
+                  <>
+                    {i > 0 && ' · '}
+                    <a href={w.url} target="_blank" rel="noopener">
+                      {w.etiqueta}
+                    </a>
+                  </>
+                ))}
+              </span>
             )}
           </div>
         )
@@ -888,7 +912,38 @@ const whatsappUrl = rsvp.whatsapp
   }
 
   .alternativas .wa {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    color: var(--tinta-suave);
+  }
+
+  .alternativas .wa a {
     color: #1f7a4c;
+  }
+
+  .wa-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+
+  .btn--wa {
+    --btn-bg: #1f6b46;
+    --btn-borde: rgb(210 235 215 / 0.6);
+    /* números legibles (de altura uniforme) para los teléfonos */
+    font-family: var(--f-serif);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.06em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .alternativas .wa a {
+    font-variant-numeric: lining-nums;
   }
 
   .alternativas :global(.icono) {

@@ -16,7 +16,7 @@ En los dos casos **los novios reciben un correo** cada vez que alguien responde,
 1. Entra a **https://script.google.com** con la cuenta de Google de Juli o de Juan → **Nuevo proyecto**.
 2. Borra el contenido y pega todo el archivo [`crear-formulario-rsvp.gs`](./crear-formulario-rsvp.gs).
 3. Edita el bloque `CONFIG` del principio:
-   - `fechaBoda`, `lugar`, `fechaLimite`
+   - `fechaBoda`, `lugar`, `fechaLimite` (ya vienen con los datos de la boda; revísalos)
    - `correosNotificacion`: los correos que deben recibir el aviso de cada confirmación.
 4. Guarda (💾), elige la función **`crearFormulario`** en la barra superior y pulsa **▶ Ejecutar**.
 5. Google pedirá permisos: **Revisar permisos** → elige la cuenta → **Configuración avanzada** → **Ir a … (no seguro)** → **Permitir**.

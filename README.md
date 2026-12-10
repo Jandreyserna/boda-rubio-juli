@@ -14,15 +14,15 @@ Diseño vintage en papel antiguo, con los colores favoritos de los novios: **vin
 - **Los novios**: “Dos colores, una historia”, con muestras de color interactivas.
 - **Detalles** de ceremonia y recepción, con botones *Cómo llegar* (Google Maps / Waze) y *Agregar al calendario* (Google, Apple, Outlook).
 - **Mapa** en una postal con estampilla, con pestañas Ceremonia / Recepción.
-- **Itinerario**, **código de vestimenta**, **regalos** (lluvia de sobres o cuenta bancaria).
+- **Itinerario**, **código de vestimenta** con paletas de colores sugeridos y un mensaje: **tu compañía es lo más valioso**.
 - **Galería** de polaroids con visor a pantalla completa.
-- **Confirmar asistencia** paso a paso, conectado a **Google Forms** (ver [`google-forms/`](google-forms/README.md)), con aviso por correo a los novios.
+- **Confirmar asistencia** paso a paso, conectado a **Google Forms** (ver [`google-forms/`](google-forms/README.md)), con aviso por correo a los novios, o por **WhatsApp**.
 - Botón flotante de confirmación, menú para celular y vista previa bonita al compartir por WhatsApp.
 
 ## ✏️ Cómo editar la información
 
 **Todo el contenido está en un solo archivo: [`src/data/boda.ts`](src/data/boda.ts).**
-Fecha, lugares, horas, itinerario, vestimenta, regalos, confirmación… Cambien los textos, guarden y suban los cambios: GitHub publica la nueva versión sola en 1–2 minutos.
+Fecha, lugares, horas, itinerario, vestimenta, confirmación, WhatsApp… Cambien los textos, guarden y suban los cambios: GitHub publica la nueva versión sola en 1–2 minutos.
 
 Mientras un dato esté vacío (`''`), la página muestra “Por confirmar”.
 
