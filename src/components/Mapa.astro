@@ -12,7 +12,7 @@ const lugares = (mismoLugar ? [ceremonia] : [ceremonia, recepcion]).map((l, i) =
   lugar: l.lugar,
   direccion: l.direccion,
   embed: mapsEmbed(l.mapa),
-  llegar: mapsComoLlegar(l.mapa),
+  llegar: l.enlace || mapsComoLlegar(l.mapa),
   tieneMapa: Boolean(l.mapa),
 }));
 ---

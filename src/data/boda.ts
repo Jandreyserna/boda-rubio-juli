@@ -50,15 +50,18 @@ export const boda = {
     lugar: 'Hotel Ciela',
     direccion: 'Calle 6 #12-460, Primera Ensenada, sector Punta Piedra',
     hora: '', // texto libre, ej. '4:00 p. m.'
-    /** Lo que escribirían en el buscador de Google Maps. */
-    mapa: 'Ciela Hotel & Beach Club, Coveñas, Sucre',
+    /** Lo que escribirían en el buscador de Google Maps (se usa para el mapa y para "Cómo llegar"). */
+    mapa: 'Ciela Hotel - Coveñas, CL 6 #12-460, Coveñas, Sucre',
+    /** Opcional: enlace del lugar copiado desde la app de Google Maps (botón "Abrir en Google Maps"). */
+    enlace: 'https://maps.app.goo.gl/SEF8mXhFjjL4BTxE8',
   },
   recepcion: {
     titulo: 'Recepción',
     lugar: 'Hotel Ciela',
     direccion: 'Calle 6 #12-460, Primera Ensenada, sector Punta Piedra',
     hora: '',
-    mapa: 'Ciela Hotel & Beach Club, Coveñas, Sucre',
+    mapa: 'Ciela Hotel - Coveñas, CL 6 #12-460, Coveñas, Sucre',
+    enlace: 'https://maps.app.goo.gl/SEF8mXhFjjL4BTxE8',
   },
 
   /** Momentos del día. icono: anillos | copas | camara | cena | baile | fiesta | luna | carta */
