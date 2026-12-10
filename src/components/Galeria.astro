@@ -1,0 +1,341 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icono from './Icono.astro';
+import { boda } from '../data/boda';
+
+/**
+ * Todas las fotos de src/assets/fotos aparecen aquí automáticamente.
+ * Para añadir más: pónganlas en la carpeta images/ y ejecuten
+ *   node scripts/optimizar-fotos.mjs
+ */
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+
+// Pies de foto opcionales (nombre del archivo → texto)
+const pies: Record<string, string> = {
+  dsc_0204: 'El anillo',
+  dsc_0240: '¡Dijo que sí!',
+  dsc_0249: 'Tú y yo',
+  dsc_0273: 'Mi lugar favorito',
+  dsc_0276: 'Para siempre',
+  dsc_0285: 'Contigo, todo',
+};
+
+const fotos = await Promise.all(
+  Object.entries(archivos)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(async ([ruta, mod], i) => {
+      const nombre = ruta.split('/').pop()!.replace(/\.\w+$/, '');
+      const grande = await getImage({ src: mod.default, width: 1600, format: 'webp', quality: 82 });
+      return {
+        src: mod.default,
+        grande: grande.src,
+        pie: pies[nombre] ?? '',
+        alt: `Foto ${i + 1} de ${boda.novia.apodo} y ${boda.novio.apodo}${pies[nombre] ? `: ${pies[nombre]}` : ''}`,
+        giro: [-2.5, 1.8, -1.2, 2.4, -1.8, 1.2][i % 6],
+      };
+    }),
+);
+---
+
+<section id="galeria" class="seccion seccion--papel2 galeria" aria-labelledby="galeria-titulo">
+  <div class="contenedor">
+    <header class="encabezado revelar">
+      <span class="kicker">Recuerdos</span>
+      <h2 id="galeria-titulo" class="titulo">Nuestra galería</h2>
+      <p class="subtitulo">Toca una foto para verla en grande.</p>
+    </header>
+
+    <ul class="polaroids">
+      {
+        fotos.map((f, i) => (
+          <li class="revelar" style={`--retraso: ${(i % 3) * 0.1}s`}>
+            <button
+              type="button"
+              class="polaroid"
+              style={`--giro: ${f.giro}deg`}
+              data-indice={i}
+              data-grande={f.grande}
+              data-pie={f.pie}
+              data-alt={f.alt}
+              aria-label={`Ver en grande: ${f.alt}`}
+            >
+              <Image src={f.src} alt="" widths={[360, 560, 760]} sizes="(max-width: 640px) 80vw, (max-width: 1000px) 45vw, 340px" class="polaroid-foto" />
+              {f.pie && <span class="polaroid-pie">{f.pie}</span>}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <dialog class="visor" aria-label="Foto ampliada">
+    <figure>
+      <img class="visor-img" src="" alt="" />
+      <figcaption>
+        <span class="visor-pie"></span>
+        <span class="visor-cuenta"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="visor-btn visor-cerrar" aria-label="Cerrar"><Icono nombre="cerrar" /></button>
+    <button type="button" class="visor-btn visor-ant" aria-label="Foto anterior"><Icono nombre="flecha" /></button>
+    <button type="button" class="visor-btn visor-sig" aria-label="Foto siguiente"><Icono nombre="flecha" /></button>
+  </dialog>
+</section>
+
+<script>
+  const visor = document.querySelector<HTMLDialogElement>('.visor')!;
+  const img = visor.querySelector<HTMLImageElement>('.visor-img')!;
+  const pie = visor.querySelector<HTMLElement>('.visor-pie')!;
+  const cuenta = visor.querySelector<HTMLElement>('.visor-cuenta')!;
+  const fotos = [...document.querySelectorAll<HTMLButtonElement>('.polaroid')];
+  let actual = 0;
+
+  const mostrar = (i: number) => {
+    actual = (i + fotos.length) % fotos.length;
+    const f = fotos[actual];
+    img.classList.remove('lista');
+    img.src = f.dataset.grande!;
+    img.alt = f.dataset.alt!;
+    pie.textContent = f.dataset.pie ?? '';
+    cuenta.textContent = `${actual + 1} / ${fotos.length}`;
+  };
+  img.addEventListener('load', () => img.classList.add('lista'));
+
+  fotos.forEach((f, i) =>
+    f.addEventListener('click', () => {
+      mostrar(i);
+      visor.showModal();
+    }),
+  );
+
+  visor.querySelector('.visor-cerrar')!.addEventListener('click', () => visor.close());
+  visor.querySelector('.visor-ant')!.addEventListener('click', () => mostrar(actual - 1));
+  visor.querySelector('.visor-sig')!.addEventListener('click', () => mostrar(actual + 1));
+  visor.addEventListener('click', (e) => {
+    if (e.target === visor) visor.close();
+  });
+  visor.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') mostrar(actual + 1);
+    if (e.key === 'ArrowLeft') mostrar(actual - 1);
+  });
+  visor.addEventListener('close', () => fotos[actual]?.focus());
+
+  // Deslizar en el celular
+  let x0 = 0;
+  visor.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+  visor.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+  });
+</script>
+
+<style>
+  .polaroids {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .polaroid {
+    display: block;
+    width: 100%;
+    padding: 12px 12px 0;
+    background: #fdfaf3;
+    border: 0;
+    box-shadow: var(--sombra);
+    cursor: zoom-in;
+    rotate: var(--giro);
+    transition:
+      rotate 0.5s var(--ease),
+      transform 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+
+  .polaroid:hover,
+  .polaroid:focus-visible {
+    rotate: 0deg;
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 2px 4px rgb(43 34 29 / 0.12), 0 26px 40px -14px rgb(43 34 29 / 0.45);
+  }
+
+  .polaroid :global(.polaroid-foto) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: sepia(0.35) saturate(0.8) contrast(1.05);
+    transition: filter 0.6s var(--ease);
+  }
+
+  .polaroid:hover :global(.polaroid-foto),
+  .polaroid:focus-visible :global(.polaroid-foto) {
+    filter: none;
+  }
+
+  .polaroid-pie {
+    display: block;
+    padding: 0.55rem 0 0.75rem;
+    font-family: var(--f-script);
+    font-size: 1.55rem;
+    line-height: 1.1;
+    color: var(--azul-800);
+  }
+
+  .polaroid:not(:has(.polaroid-pie)) {
+    padding-bottom: 2.6rem;
+  }
+
+  /* ---------- Visor ---------- */
+  .visor {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(14 24 40 / 0.94);
+    color: var(--papel);
+  }
+
+  .visor::backdrop {
+    background: transparent;
+  }
+
+  .visor[open] {
+    display: grid;
+    place-items: center;
+    animation: fundido 0.35s var(--ease);
+  }
+
+  @keyframes fundido {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .visor figure {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.8rem;
+    padding: 4rem 1rem 1.5rem;
+  }
+
+  .visor-img {
+    max-width: min(92vw, 1200px);
+    max-height: calc(100dvh - 9rem);
+    width: auto;
+    height: auto;
+    border: 10px solid #fdfaf3;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transform: scale(0.98);
+    transition:
+      opacity 0.4s var(--ease),
+      transform 0.4s var(--ease);
+  }
+
+  .visor-img.lista {
+    opacity: 1;
+    transform: none;
+  }
+
+  .visor figcaption {
+    display: flex;
+    gap: 1.2rem;
+    align-items: baseline;
+  }
+
+  .visor-pie {
+    font-family: var(--f-script);
+    font-size: 1.8rem;
+  }
+
+  .visor-cuenta {
+    font-family: var(--f-sc);
+    letter-spacing: 0.2em;
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+
+  .visor-btn {
+    position: fixed;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    color: var(--papel);
+    background: rgb(244 236 221 / 0.08);
+    border: 1px solid rgb(244 236 221 / 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .visor-btn:hover {
+    background: rgb(244 236 221 / 0.2);
+  }
+
+  .visor-btn :global(.icono) {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .visor-cerrar {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .visor-ant,
+  .visor-sig {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .visor-ant {
+    left: 1rem;
+  }
+
+  .visor-ant :global(.icono) {
+    rotate: 180deg;
+  }
+
+  .visor-sig {
+    right: 1rem;
+  }
+
+  @media (max-width: 1000px) {
+    .polaroids {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .polaroids {
+      gap: 1.4rem 0.9rem;
+    }
+
+    .polaroid {
+      padding: 7px 7px 0;
+    }
+
+    .polaroid-pie {
+      font-size: 1.15rem;
+      padding: 0.4rem 0 0.5rem;
+    }
+
+    .visor-ant,
+    .visor-sig {
+      top: auto;
+      bottom: 1rem;
+      translate: none;
+    }
+  }
+</style>

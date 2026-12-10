@@ -1,0 +1,75 @@
+---
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
+import '@fontsource/pinyon-script/latin-400.css';
+import '@fontsource/im-fell-english/latin-400.css';
+import '@fontsource/im-fell-english/latin-400-italic.css';
+import '@fontsource/im-fell-english-sc/latin-400.css';
+import '../styles/global.css';
+
+import { getImage } from 'astro:assets';
+import fotoCompartir from '../assets/fotos/dsc_0249.jpg';
+import { boda, fechaLarga } from '../data/boda';
+
+const titulo = `${boda.novia.apodo} & ${boda.novio.apodo} · ¡Nos casamos!`;
+const fecha = fechaLarga();
+const descripcion = `${boda.novia.nombre} y ${boda.novio.nombre} te invitan a celebrar su boda${fecha ? ` el ${fecha.toLowerCase()}` : ''}. Confirma tu asistencia aquí.`;
+
+const og = await getImage({ src: fotoCompartir, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogUrl = Astro.site ? new URL(og.src, Astro.site).href : og.src;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#5a1020" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <slot />
+
+    <script>
+      // Aparición suave de los elementos al hacer scroll
+      const elementos = document.querySelectorAll<HTMLElement>('.revelar');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entradas) => {
+            for (const e of entradas) {
+              if (e.isIntersecting) {
+                e.target.classList.add('visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        elementos.forEach((el) => io.observe(el));
+      } else {
+        elementos.forEach((el) => el.classList.add('visible'));
+      }
+    </script>
+  </body>
+</html>

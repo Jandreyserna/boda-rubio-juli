@@ -1,0 +1,195 @@
+---
+import Ornamento from './Ornamento.astro';
+import { boda, fechaLarga } from '../data/boda';
+
+const unidades = [
+  { id: 'dias', texto: 'Días' },
+  { id: 'horas', texto: 'Horas' },
+  { id: 'minutos', texto: 'Minutos' },
+  { id: 'segundos', texto: 'Segundos' },
+];
+---
+
+<section id="cuenta" class="seccion seccion--azul cuenta" aria-labelledby="cuenta-titulo">
+  <div class="contenedor">
+    <header class="encabezado revelar">
+      <span class="kicker">El gran día</span>
+      <h2 id="cuenta-titulo" class="titulo">Cuenta regresiva</h2>
+      {boda.fecha && <p class="subtitulo">{fechaLarga()}</p>}
+    </header>
+
+    {
+      boda.fecha ? (
+        <div class="boletos revelar" data-cuenta={boda.fecha} role="timer" aria-live="off">
+          {unidades.map((u, i) => (
+            <div class="boleto-w" style={`--r: ${i % 2 ? 1.2 : -1.2}deg`}>
+              <div class="boleto">
+                <span class="boleto-num" data-unidad={u.id}>
+                  00
+                </span>
+                <span class="boleto-txt">{u.texto}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="pronto revelar">
+          Muy pronto anunciaremos la fecha.
+          <br />
+          ¡Guárdanos un espacio en tu corazón (y en tu agenda)!
+        </p>
+      )
+    }
+    <p class="cuenta-final" hidden></p>
+
+    <Ornamento class="cuenta-orn" />
+  </div>
+</section>
+
+<script>
+  const caja = document.querySelector<HTMLElement>('[data-cuenta]');
+  if (caja) {
+    const objetivo = new Date(caja.dataset.cuenta!).getTime();
+    const nums = Object.fromEntries(
+      [...caja.querySelectorAll<HTMLElement>('[data-unidad]')].map((el) => [el.dataset.unidad, el]),
+    );
+    const final = document.querySelector<HTMLElement>('.cuenta-final')!;
+    const dos = (n: number) => String(n).padStart(2, '0');
+
+    const pintar = () => {
+      const resta = objetivo - Date.now();
+      if (resta <= 0) {
+        caja.hidden = true;
+        final.hidden = false;
+        final.textContent =
+          resta > -1000 * 60 * 60 * 24 ? '¡Hoy es el gran día!' : '¡Gracias por celebrar con nosotros!';
+        return false;
+      }
+      const s = Math.floor(resta / 1000);
+      const valores: Record<string, string> = {
+        dias: String(Math.floor(s / 86400)),
+        horas: dos(Math.floor((s % 86400) / 3600)),
+        minutos: dos(Math.floor((s % 3600) / 60)),
+        segundos: dos(s % 60),
+      };
+      for (const [k, v] of Object.entries(valores)) {
+        const el = nums[k];
+        if (el && el.textContent !== v) {
+          el.textContent = v;
+          el.classList.remove('tic');
+          void el.offsetWidth;
+          el.classList.add('tic');
+        }
+      }
+      return true;
+    };
+
+    if (pintar()) {
+      const t = setInterval(() => {
+        if (!pintar()) clearInterval(t);
+      }, 1000);
+    }
+  }
+</script>
+
+<style>
+  .cuenta {
+    text-align: center;
+  }
+
+  .boletos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.6rem, 2.5vw, 1.6rem);
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .boleto-w {
+    rotate: var(--r);
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35));
+    transition: rotate 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+
+  .boleto-w:hover {
+    rotate: 0deg;
+    transform: translateY(-4px);
+  }
+
+  .boleto {
+    --muesca: 10px;
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: clamp(1.1rem, 3vw, 1.8rem) 0.5rem;
+    color: var(--vino-800);
+    background-color: #f6eedf;
+    background-image: var(--ruido);
+    background-blend-mode: multiply;
+    /* muescas laterales de boleto */
+    mask:
+      radial-gradient(circle var(--muesca) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--muesca) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  }
+
+  .boleto::before {
+    content: '';
+    position: absolute;
+    inset: 6px 14px;
+    border: 1px dashed rgb(168 131 74 / 0.7);
+    pointer-events: none;
+  }
+
+  .boleto-num {
+    font-family: var(--f-serif);
+    font-weight: 600;
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--azul-800);
+  }
+
+  .boleto-num.tic {
+    animation: tic 0.5s var(--ease);
+  }
+
+  @keyframes tic {
+    from {
+      opacity: 0.2;
+      transform: translateY(-6px);
+    }
+  }
+
+  .boleto-txt {
+    font-family: var(--f-sc);
+    font-size: clamp(0.62rem, 1.7vw, 0.82rem);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--vino-700);
+  }
+
+  .pronto,
+  .cuenta-final {
+    font-family: var(--f-fell);
+    font-style: italic;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    line-height: 1.5;
+    color: rgb(244 236 221 / 0.92);
+    margin: 0 auto;
+    max-width: 36rem;
+  }
+
+  .cuenta :global(.cuenta-orn) {
+    color: var(--oro-claro);
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 520px) {
+    .boleto {
+      --muesca: 7px;
+    }
+    .boleto::before {
+      inset: 5px 9px;
+    }
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import Icono from './Icono.astro';
+import { boda } from '../data/boda';
+---
+
+<section id="itinerario" class="seccion itinerario" aria-labelledby="itinerario-titulo">
+  <div class="contenedor">
+    <header class="encabezado revelar">
+      <span class="kicker">El orden del día</span>
+      <h2 id="itinerario-titulo" class="titulo">Itinerario</h2>
+    </header>
+
+    <ol class="linea">
+      {
+        boda.itinerario.map((m, i) => (
+          <li class:list={['momento', 'revelar', i % 2 ? 'der' : 'izq']}>
+            <span class="momento-icono">
+              <Icono nombre={m.icono} />
+            </span>
+            <div class="momento-texto">
+              <span class:list={['momento-hora', { pendiente: !m.hora }]}>{m.hora || 'Hora por confirmar'}</span>
+              <h3>{m.titulo}</h3>
+              {m.descripcion && <p>{m.descripcion}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .linea {
+    position: relative;
+    list-style: none;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .linea::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 50%;
+    width: 0;
+    border-left: 2px dotted var(--oro);
+    translate: -1px 0;
+  }
+
+  .momento {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 4.5rem 1fr;
+    align-items: center;
+    min-height: 7rem;
+  }
+
+  .momento + .momento {
+    margin-top: 1rem;
+  }
+
+  .momento-icono {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    color: var(--papel);
+    background: var(--vino-700);
+    box-shadow:
+      0 0 0 4px var(--papel),
+      0 0 0 5px var(--oro);
+    transition: transform 0.5s var(--ease);
+  }
+
+  .der .momento-icono {
+    background: var(--azul-700);
+  }
+
+  .momento:hover .momento-icono {
+    transform: rotate(-8deg) scale(1.08);
+  }
+
+  .momento-icono :global(.icono) {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .momento-texto {
+    grid-row: 1;
+    padding: 0.5rem 1.4rem;
+  }
+
+  .izq .momento-texto {
+    grid-column: 1;
+    text-align: right;
+  }
+
+  .der .momento-texto {
+    grid-column: 3;
+  }
+
+  .momento-hora {
+    font-family: var(--f-sc);
+    font-size: 0.95rem;
+    letter-spacing: 0.2em;
+    color: var(--oro);
+  }
+
+  .momento-hora.pendiente {
+    font-family: var(--f-fell);
+    font-style: italic;
+    letter-spacing: 0;
+    font-size: 0.95rem;
+    color: rgb(95 80 70 / 0.7);
+  }
+
+  h3 {
+    font-family: var(--f-serif);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+    margin: 0.1rem 0 0.2rem;
+  }
+
+  .izq h3 {
+    color: var(--vino-800);
+  }
+  .der h3 {
+    color: var(--azul-800);
+  }
+
+  .momento-texto p {
+    margin: 0;
+    font-style: italic;
+    color: var(--tinta-suave);
+  }
+
+  @media (max-width: 680px) {
+    .linea::before {
+      left: 1.8rem;
+    }
+
+    .momento {
+      grid-template-columns: 3.6rem 1fr;
+      gap: 0.8rem;
+    }
+
+    .momento-icono {
+      grid-column: 1;
+    }
+
+    .izq .momento-texto,
+    .der .momento-texto {
+      grid-column: 2;
+      text-align: left;
+      padding: 0.3rem 0;
+    }
+  }
+</style>

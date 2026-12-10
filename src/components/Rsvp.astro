@@ -1,0 +1,937 @@
+---
+/**
+ * Confirmación de asistencia.
+ *  - Si el formulario de Google está conectado (envioUrl + campos en src/data/boda.ts),
+ *    los invitados confirman aquí mismo, paso a paso, y la respuesta llega a Google Forms.
+ *  - Si no, se muestra un botón que abre el formulario de Google (formularioUrl).
+ */
+import Icono from './Icono.astro';
+import Ornamento from './Ornamento.astro';
+import { boda, rsvpEmbebido } from '../data/boda';
+
+const { rsvp, novia, novio } = boda;
+const config = {
+  envioUrl: rsvp.envioUrl,
+  campos: rsvp.campos,
+  paginas: rsvp.paginas,
+  opciones: rsvp.opciones,
+  maxPersonas: rsvp.maxPersonas,
+};
+const whatsappUrl = rsvp.whatsapp
+  ? `https://wa.me/${rsvp.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+      `¡Hola ${novia.apodo} y ${novio.apodo}! Quiero confirmar mi asistencia a su boda. Mi nombre es: `,
+    )}`
+  : '';
+---
+
+<section id="rsvp" class="seccion seccion--vino rsvp" aria-labelledby="rsvp-titulo">
+  <div class="contenedor">
+    <header class="encabezado revelar">
+      <span class="kicker">R · S · V · P</span>
+      <h2 id="rsvp-titulo" class="titulo">Confirma tu asistencia</h2>
+      <p class="subtitulo">
+        {
+          rsvp.fechaLimite
+            ? `Por favor, confírmanos antes del ${rsvp.fechaLimite}.`
+            : 'Por favor, confírmanos lo antes posible. ¡Nos ayuda muchísimo con la organización!'
+        }
+      </p>
+    </header>
+
+    <div class="respuesta papel revelar">
+      <span class="clip" aria-hidden="true"></span>
+
+      {
+        rsvpEmbebido ? (
+          <>
+            <form class="rsvp-form" data-config={JSON.stringify(config)} novalidate>
+              <div class="progreso" aria-hidden="true">
+                <span class="progreso-barra" />
+              </div>
+              <p class="paso-cuenta" aria-live="polite">
+                Paso 1 de 4
+              </p>
+
+              <fieldset class="paso" data-paso="datos">
+                <legend>¿Quién nos confirma?</legend>
+                <label class="campo">
+                  <span>Nombre completo</span>
+                  <input name="nombre" required autocomplete="name" placeholder="Ej. María Fernanda Gómez" />
+                </label>
+                <label class="campo">
+                  <span>Teléfono / WhatsApp</span>
+                  <input
+                    name="telefono"
+                    type="tel"
+                    required
+                    autocomplete="tel"
+                    inputmode="tel"
+                    placeholder="Ej. 300 123 4567"
+                  />
+                </label>
+              </fieldset>
+
+              <fieldset class="paso" data-paso="asistencia" hidden>
+                <legend>¿Nos acompañas en este día tan especial?</legend>
+                <div class="opciones-grandes">
+                  <label class="opcion opcion--si">
+                    <input type="radio" name="asistencia" value="si" required />
+                    <span class="opcion-cara">
+                      <Icono nombre="anillos" />
+                      <strong>¡Sí, allí estaré!</strong>
+                      <small>No me lo pierdo por nada</small>
+                    </span>
+                  </label>
+                  <label class="opcion opcion--no">
+                    <input type="radio" name="asistencia" value="no" />
+                    <span class="opcion-cara">
+                      <Icono nombre="carta" />
+                      <strong>No podré asistir</strong>
+                      <small>Los acompañaré con el corazón</small>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="paso" data-paso="detalles" hidden>
+                <legend>Cuéntanos un poco más</legend>
+
+                <div class="campo">
+                  <span id="lbl-personas">
+                    ¿Cuántas personas asistirán? <small>(incluyéndote)</small>
+                  </span>
+                  <div class="contador" role="group" aria-labelledby="lbl-personas">
+                    <button type="button" data-menos aria-label="Una persona menos">
+                      <Icono nombre="menos" />
+                    </button>
+                    <output class="contador-valor" aria-live="polite">1</output>
+                    <button type="button" data-mas aria-label="Una persona más">
+                      <Icono nombre="mas" />
+                    </button>
+                    <input type="hidden" name="personas" value="1" />
+                  </div>
+                </div>
+
+                <label class="campo" data-acompanantes hidden>
+                  <span>Nombres de tus acompañantes</span>
+                  <textarea name="acompanantes" rows="2" placeholder="Uno por línea" />
+                </label>
+
+                <div class="campo">
+                  <span id="lbl-restr">¿Alguna preferencia alimentaria?</span>
+                  <div class="chips" role="group" aria-labelledby="lbl-restr">
+                    {rsvp.opciones.restricciones.map((o) => (
+                      <label class="chip">
+                        <input type="checkbox" name="restricciones" value={o} />
+                        <span>{o}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <label class="campo">
+                  <span>
+                    Alergias u otras indicaciones <small>(opcional)</small>
+                  </span>
+                  <input name="otrasRestricciones" placeholder="Ej. alergia al maní" />
+                </label>
+
+                <label class="campo">
+                  <span>
+                    ¿Qué canción no puede faltar en la fiesta? <small>(opcional)</small>
+                  </span>
+                  <input name="cancion" placeholder="Artista – canción" />
+                </label>
+              </fieldset>
+
+              <fieldset class="paso" data-paso="mensaje" hidden>
+                <legend>Un mensaje para {novia.apodo} y {novio.apodo}</legend>
+                <label class="campo">
+                  <span>
+                    Escríbenos algo bonito <small>(opcional)</small>
+                  </span>
+                  <textarea name="mensaje" rows="4" placeholder="Unas palabras, un consejo, un buen deseo…" />
+                </label>
+              </fieldset>
+
+              <p class="error" role="alert" hidden />
+
+              <div class="navegacion">
+                <button type="button" class="btn btn--linea" data-atras hidden>
+                  Atrás
+                </button>
+                <button type="button" class="btn" data-siguiente>
+                  Siguiente <Icono nombre="flecha" />
+                </button>
+                <button type="submit" class="btn" data-enviar hidden>
+                  Enviar confirmación
+                </button>
+              </div>
+            </form>
+
+            <div class="gracias" tabindex="-1" hidden>
+              <div class="gracias-sello" aria-hidden="true">
+                <span>J&J</span>
+              </div>
+              <h3 class="gracias-titulo" />
+              <p class="gracias-texto" />
+              <Ornamento />
+              <button type="button" class="btn btn--linea btn--pequeno" data-otra>
+                Enviar otra confirmación
+              </button>
+            </div>
+          </>
+        ) : (
+          <div class="sin-form">
+            <Icono nombre="carta" class="sin-form-icono" />
+            {rsvp.formularioUrl ? (
+              <>
+                <p>Llena este cortito formulario para confirmarnos. ¡Solo te tomará un minuto!</p>
+                <a class="btn" href={rsvp.formularioUrl} target="_blank" rel="noopener">
+                  Confirmar asistencia <Icono nombre="flecha" />
+                </a>
+              </>
+            ) : (
+              <p>El formulario de confirmación estará disponible muy pronto.</p>
+            )}
+          </div>
+        )
+      }
+
+      {
+        (whatsappUrl || (rsvpEmbebido && rsvp.formularioUrl)) && (
+          <div class="alternativas">
+            {rsvpEmbebido && rsvp.formularioUrl && (
+              <a href={rsvp.formularioUrl} target="_blank" rel="noopener">
+                Abrir el formulario de Google
+              </a>
+            )}
+            {whatsappUrl && (
+              <a href={whatsappUrl} target="_blank" rel="noopener" class="wa">
+                <Icono nombre="whatsapp" /> Confirmar por WhatsApp
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  type Config = {
+    envioUrl: string;
+    campos: Record<string, string>;
+    paginas: { si: string; no: string };
+    opciones: { si: string; no: string; restricciones: string[] };
+    maxPersonas: number;
+  };
+
+  const CLAVE = 'rsvp-juli-y-juan';
+  const form = document.querySelector<HTMLFormElement>('.rsvp-form');
+
+  if (form) {
+    const cfg: Config = JSON.parse(form.dataset.config!);
+    const gracias = document.querySelector<HTMLElement>('.gracias')!;
+    const pasos = [...form.querySelectorAll<HTMLFieldSetElement>('.paso')];
+    const btnAtras = form.querySelector<HTMLButtonElement>('[data-atras]')!;
+    const btnSig = form.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+    const btnEnviar = form.querySelector<HTMLButtonElement>('[data-enviar]')!;
+    const cuenta = form.querySelector<HTMLElement>('.paso-cuenta')!;
+    const barra = form.querySelector<HTMLElement>('.progreso-barra')!;
+    const error = form.querySelector<HTMLElement>('.error')!;
+    let indice = 0;
+
+    const asiste = () => (form.elements.namedItem('asistencia') as RadioNodeList).value === 'si';
+    const noAsiste = () => (form.elements.namedItem('asistencia') as RadioNodeList).value === 'no';
+    const ruta = () => pasos.filter((p) => p.dataset.paso !== 'detalles' || !noAsiste());
+
+    const pintar = () => {
+      const r = ruta();
+      const actual = r[indice];
+      pasos.forEach((p) => (p.hidden = p !== actual));
+      btnAtras.hidden = indice === 0;
+      const ultimo = indice === r.length - 1;
+      btnSig.hidden = ultimo;
+      btnEnviar.hidden = !ultimo;
+      cuenta.textContent = `Paso ${indice + 1} de ${r.length}`;
+      barra.style.width = `${((indice + 1) / r.length) * 100}%`;
+      error.hidden = true;
+      actual.classList.remove('entrando');
+      void actual.offsetWidth;
+      actual.classList.add('entrando');
+    };
+
+    // Teléfono: al menos 7 dígitos
+    const tel = form.elements.namedItem('telefono') as HTMLInputElement;
+    const revisarTel = () =>
+      tel.setCustomValidity(tel.value && (tel.value.match(/\d/g) ?? []).length < 7 ? 'telefono' : '');
+    tel.addEventListener('input', revisarTel);
+
+    const valido = () => {
+      revisarTel();
+      const actual = ruta()[indice];
+      const campos = [...actual.querySelectorAll<HTMLInputElement>('input, textarea')];
+      for (const c of campos) {
+        if (!c.checkValidity()) {
+          error.textContent =
+            c.type === 'radio'
+              ? 'Elige una opción para continuar.'
+              : c.validity.customError
+                ? 'Revisa el número de teléfono, por favor.'
+                : 'Completa este campo para continuar.';
+          error.hidden = false;
+          if (c.type !== 'radio') c.focus();
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const enfocar = () => {
+      const primero = ruta()[indice].querySelector<HTMLElement>('input:not([type=hidden]), textarea, button');
+      primero?.focus({ preventScroll: true });
+      form.closest('.respuesta')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    btnSig.addEventListener('click', () => {
+      if (!valido()) return;
+      indice++;
+      pintar();
+      enfocar();
+    });
+    btnAtras.addEventListener('click', () => {
+      indice = Math.max(0, indice - 1);
+      pintar();
+      enfocar();
+    });
+    // Elegir sí/no avanza solo
+    form.querySelectorAll<HTMLInputElement>('input[name=asistencia]').forEach((r) =>
+      r.addEventListener('change', () => setTimeout(() => btnSig.click(), 280)),
+    );
+    // Enter en un campo de texto = siguiente
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && !btnSig.hidden) {
+        e.preventDefault();
+        btnSig.click();
+      }
+    });
+
+    // Contador de personas
+    const personas = form.elements.namedItem('personas') as HTMLInputElement;
+    const vista = form.querySelector<HTMLOutputElement>('.contador-valor')!;
+    const acompanantes = form.querySelector<HTMLElement>('[data-acompanantes]')!;
+    const fijar = (n: number) => {
+      const v = Math.min(Math.max(1, n), cfg.maxPersonas);
+      personas.value = String(v);
+      vista.textContent = String(v);
+      acompanantes.hidden = v < 2;
+      form.querySelector<HTMLButtonElement>('[data-menos]')!.disabled = v <= 1;
+      form.querySelector<HTMLButtonElement>('[data-mas]')!.disabled = v >= cfg.maxPersonas;
+    };
+    form.querySelector('[data-menos]')!.addEventListener('click', () => fijar(+personas.value - 1));
+    form.querySelector('[data-mas]')!.addEventListener('click', () => fijar(+personas.value + 1));
+    fijar(1);
+
+    // "Ninguna" excluye las demás opciones
+    const chips = [...form.querySelectorAll<HTMLInputElement>('input[name=restricciones]')];
+    const ninguna = chips[0];
+    chips.forEach((c) =>
+      c.addEventListener('change', () => {
+        if (!c.checked) return;
+        if (c === ninguna) chips.forEach((o) => o !== c && (o.checked = false));
+        else ninguna.checked = false;
+      }),
+    );
+
+    // Pantalla de gracias
+    const mostrarGracias = (nombre: string, si: boolean, animar: boolean) => {
+      form.hidden = true;
+      gracias.hidden = false;
+      const primerNombre = nombre.trim().split(/\s+/)[0] ?? '';
+      gracias.querySelector('.gracias-titulo')!.textContent = `¡Gracias, ${primerNombre}!`;
+      gracias.querySelector('.gracias-texto')!.textContent = si
+        ? 'Recibimos tu confirmación. ¡Nos hace muy felices que nos acompañes! Nos vemos en la boda.'
+        : 'Recibimos tu respuesta. Te vamos a extrañar, gracias por avisarnos y por tu cariño.';
+      gracias.classList.toggle('animar', animar);
+      if (animar) {
+        gracias.focus({ preventScroll: true });
+        if (si) lluviaDePetalos();
+      }
+    };
+
+    gracias.querySelector('[data-otra]')!.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(CLAVE);
+      } catch {}
+      form.reset();
+      fijar(1);
+      indice = 0;
+      gracias.hidden = true;
+      form.hidden = false;
+      pintar();
+      enfocar();
+    });
+
+    try {
+      const previa = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
+      if (previa?.nombre) mostrarGracias(previa.nombre, previa.si, false);
+    } catch {}
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!valido()) return;
+
+      const fd = new FormData(form);
+      const si = asiste();
+      const datos = new URLSearchParams();
+      const poner = (campo: string, valor: FormDataEntryValue | null | undefined) => {
+        const id = cfg.campos[campo];
+        const v = typeof valor === 'string' ? valor.trim() : '';
+        if (id && v) datos.append(`entry.${id}`, v);
+      };
+
+      poner('nombre', fd.get('nombre'));
+      poner('telefono', fd.get('telefono'));
+      poner('asistencia', si ? cfg.opciones.si : cfg.opciones.no);
+      if (si) {
+        poner('personas', fd.get('personas'));
+        if (+(fd.get('personas') ?? 1) > 1) poner('acompanantes', fd.get('acompanantes'));
+        fd.getAll('restricciones').forEach((r) => poner('restricciones', r));
+        poner('otrasRestricciones', fd.get('otrasRestricciones'));
+        poner('cancion', fd.get('cancion'));
+      }
+      poner('mensaje', fd.get('mensaje'));
+      datos.append('pageHistory', si ? cfg.paginas.si : cfg.paginas.no);
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = 'Enviando…';
+      try {
+        await fetch(cfg.envioUrl, { method: 'POST', mode: 'no-cors', body: datos });
+        const nombre = String(fd.get('nombre') ?? '');
+        try {
+          localStorage.setItem(CLAVE, JSON.stringify({ nombre, si }));
+        } catch {}
+        mostrarGracias(nombre, si, true);
+      } catch {
+        error.textContent = 'No pudimos enviar tu respuesta. Revisa tu conexión e inténtalo de nuevo.';
+        error.hidden = false;
+      } finally {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = 'Enviar confirmación';
+      }
+    });
+
+    pintar();
+  }
+
+  function lluviaDePetalos() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colores = ['#73192d', '#8c2a3f', '#b5677a', '#2b4670', '#50709a', '#93abc7', '#d2b781'];
+    const capa = document.createElement('div');
+    capa.className = 'petalos';
+    capa.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 46; i++) {
+      const p = document.createElement('span');
+      p.style.setProperty('--x', `${Math.random() * 100}vw`);
+      p.style.setProperty('--d', `${2.8 + Math.random() * 2.6}s`);
+      p.style.setProperty('--r', `${Math.random() * 720 - 360}deg`);
+      p.style.setProperty('--s', `${0.6 + Math.random() * 0.8}`);
+      p.style.setProperty('--w', `${Math.random() * 120 - 60}px`);
+      p.style.animationDelay = `${Math.random() * 1.2}s`;
+      p.style.background = colores[i % colores.length];
+      capa.appendChild(p);
+    }
+    document.body.appendChild(capa);
+    setTimeout(() => capa.remove(), 7000);
+  }
+</script>
+
+<style>
+  .respuesta {
+    position: relative;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 5vw, 3.2rem) clamp(1.3rem, 5vw, 3.2rem);
+    border-radius: 2px;
+  }
+
+  .respuesta::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgb(168 131 74 / 0.55);
+    outline: 1px solid rgb(168 131 74 / 0.3);
+    outline-offset: -5px;
+    pointer-events: none;
+  }
+
+  /* gancho de papel */
+  .clip {
+    position: absolute;
+    top: -18px;
+    right: 2.2rem;
+    width: 22px;
+    height: 64px;
+    border: 2.5px solid #9aa3ad;
+    border-radius: 11px;
+    rotate: 8deg;
+  }
+
+  .clip::after {
+    content: '';
+    position: absolute;
+    inset: 6px 4px 12px;
+    border: 2.5px solid #9aa3ad;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* ---------- Progreso ---------- */
+  .progreso {
+    height: 3px;
+    background: rgb(168 131 74 / 0.25);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progreso-barra {
+    display: block;
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--vino-700), var(--azul-700));
+    transition: width 0.6s var(--ease);
+  }
+
+  .paso-cuenta {
+    margin: 0.6rem 0 1.4rem;
+    font-family: var(--f-sc);
+    font-size: 0.78rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--oro);
+    text-align: center;
+  }
+
+  /* ---------- Pasos ---------- */
+  .paso {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .paso.entrando {
+    animation: entrar-paso 0.55s var(--ease);
+  }
+
+  @keyframes entrar-paso {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+  }
+
+  legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 1.4rem;
+    font-family: var(--f-script);
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    line-height: 1.15;
+    text-align: center;
+    color: var(--vino-700);
+  }
+
+  .campo {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .campo > span {
+    font-family: var(--f-sc);
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+  }
+
+  .campo small {
+    font-family: var(--f-serif);
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1.05em;
+  }
+
+  input:not([type='radio'], [type='checkbox'], [type='hidden']),
+  textarea {
+    width: 100%;
+    padding: 0.55rem 0.2rem;
+    font: inherit;
+    font-size: 1.15rem;
+    color: var(--tinta);
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid rgb(95 80 70 / 0.45);
+    border-radius: 0;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 3.2rem;
+    line-height: 1.5;
+    background-image: repeating-linear-gradient(transparent 0 1.7rem, rgb(168 131 74 / 0.25) 1.7rem calc(1.7rem + 1px));
+    background-attachment: local;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(95 80 70 / 0.5);
+    font-style: italic;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-bottom-color: var(--vino-700);
+    background-color: rgb(115 25 45 / 0.04);
+  }
+
+  /* ---------- Opciones sí / no ---------- */
+  .opciones-grandes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .opcion input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .opcion-cara {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border: 1.5px solid rgb(168 131 74 / 0.55);
+    border-radius: var(--radio);
+    background: rgb(255 255 255 / 0.4);
+    cursor: pointer;
+    transition: all 0.35s var(--ease);
+  }
+
+  .opcion-cara :global(.icono) {
+    width: 2.6rem;
+    height: 2.6rem;
+    color: var(--oro);
+    transition: color 0.3s, transform 0.4s var(--ease);
+  }
+
+  .opcion-cara strong {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .opcion-cara small {
+    font-style: italic;
+    color: var(--tinta-suave);
+  }
+
+  .opcion:hover .opcion-cara {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-suave);
+  }
+
+  .opcion input:focus-visible + .opcion-cara {
+    outline: 2px dashed var(--vino-600);
+    outline-offset: 3px;
+  }
+
+  .opcion--si input:checked + .opcion-cara {
+    color: var(--papel);
+    background: var(--vino-700);
+    border-color: var(--vino-700);
+  }
+
+  .opcion--no input:checked + .opcion-cara {
+    color: var(--papel);
+    background: var(--azul-800);
+    border-color: var(--azul-800);
+  }
+
+  .opcion input:checked + .opcion-cara :global(.icono) {
+    color: var(--oro-claro);
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  .opcion input:checked + .opcion-cara small {
+    color: rgb(244 236 221 / 0.8);
+  }
+
+  /* ---------- Contador ---------- */
+  .contador {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    justify-self: start;
+  }
+
+  .contador button {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    color: var(--vino-700);
+    background: transparent;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .contador button:hover:not(:disabled) {
+    color: var(--papel);
+    background: var(--vino-700);
+    border-color: var(--vino-700);
+  }
+
+  .contador button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .contador button :global(.icono) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .contador-valor {
+    min-width: 2ch;
+    font-family: var(--f-serif);
+    font-weight: 600;
+    font-size: 2.2rem;
+    text-align: center;
+    color: var(--azul-800);
+  }
+
+  /* ---------- Chips ---------- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chip span {
+    display: inline-block;
+    padding: 0.35rem 0.95rem;
+    font-size: 1rem;
+    border: 1px solid rgb(95 80 70 / 0.4);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .chip:hover span {
+    border-color: var(--vino-600);
+  }
+
+  .chip input:checked + span {
+    color: var(--papel);
+    background: var(--azul-700);
+    border-color: var(--azul-700);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px dashed var(--vino-600);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Navegación ---------- */
+  .error {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    font-style: italic;
+    color: var(--vino-800);
+    background: rgb(115 25 45 / 0.08);
+    border-left: 3px solid var(--vino-700);
+  }
+
+  .navegacion {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.6rem;
+  }
+
+  .navegacion [data-siguiente],
+  .navegacion [data-enviar] {
+    margin-left: auto;
+  }
+
+  .navegacion .btn--linea {
+    --btn-fg: var(--vino-700);
+  }
+
+  .navegacion .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  /* ---------- Gracias ---------- */
+  .gracias {
+    text-align: center;
+    outline: none;
+  }
+
+  .gracias-sello {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 1.2rem;
+    border-radius: 50%;
+    font-family: var(--f-script);
+    font-size: 2rem;
+    color: #f1dcc0;
+    background: radial-gradient(circle at 35% 30%, #a23a52, var(--vino-700) 55%, #420b17);
+    box-shadow:
+      0 0 0 4px rgb(115 25 45 / 0.25),
+      0 6px 14px rgb(0 0 0 / 0.3);
+  }
+
+  .gracias.animar .gracias-sello {
+    animation: estampar 0.8s var(--ease) both;
+  }
+
+  @keyframes estampar {
+    0% {
+      opacity: 0;
+      transform: scale(2.2) rotate(-25deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.92) rotate(4deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  .gracias-titulo {
+    font-family: var(--f-script);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 6vw, 3.2rem);
+    color: var(--vino-700);
+    margin-bottom: 0.6rem;
+  }
+
+  .gracias-texto {
+    font-size: 1.2rem;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+
+  .gracias .btn--linea {
+    --btn-fg: var(--vino-700);
+  }
+
+  /* ---------- Sin formulario conectado ---------- */
+  .sin-form {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .sin-form p {
+    font-size: 1.2rem;
+    margin: 0;
+    max-width: 28rem;
+  }
+
+  .sin-form :global(.sin-form-icono) {
+    width: 3.4rem;
+    height: 3.4rem;
+    color: var(--vino-700);
+  }
+
+  .alternativas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 1.6rem;
+    margin-top: 1.8rem;
+    padding-top: 1.2rem;
+    border-top: 1px dashed rgb(168 131 74 / 0.6);
+    font-size: 0.98rem;
+  }
+
+  .alternativas a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--tinta-suave);
+  }
+
+  .alternativas .wa {
+    color: #1f7a4c;
+  }
+
+  .alternativas :global(.icono) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  /* ---------- Pétalos ---------- */
+  :global(.petalos) {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 150;
+    overflow: hidden;
+  }
+
+  :global(.petalos span) {
+    position: absolute;
+    top: -30px;
+    left: var(--x);
+    width: 12px;
+    height: 16px;
+    border-radius: 80% 0 80% 0;
+    opacity: 0.9;
+    animation: caer var(--d) cubic-bezier(0.3, 0.2, 0.6, 1) forwards;
+    scale: var(--s);
+  }
+
+  @keyframes caer {
+    to {
+      transform: translate(var(--w), 110vh) rotate(var(--r));
+      opacity: 0.6;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .opciones-grandes {
+      grid-template-columns: 1fr;
+    }
+
+    .navegacion .btn {
+      padding-inline: 1.1em;
+      letter-spacing: 0.14em;
+    }
+  }
+</style>

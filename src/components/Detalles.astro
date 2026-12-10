@@ -1,0 +1,259 @@
+---
+import Icono from './Icono.astro';
+import { boda, fechaBoda, fechaLarga, mapsComoLlegar, wazeComoLlegar } from '../data/boda';
+
+const { ceremonia, recepcion, novia, novio } = boda;
+const fecha = fechaLarga() || 'Por confirmar';
+
+const eventos = [
+  { id: 'ceremonia', icono: 'anillos' as const, tono: 'azul', ...ceremonia },
+  { id: 'recepcion', icono: 'copas' as const, tono: 'vino', ...recepcion },
+];
+
+// Enlace para Google Calendar
+let googleCal = '';
+if (fechaBoda) {
+  const fin = new Date(fechaBoda.getTime() + boda.duracionHoras * 3600_000);
+  const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Boda de ${novia.apodo} & ${novio.apodo}`,
+    dates: `${utc(fechaBoda)}/${utc(fin)}`,
+    details: `¡Nos casamos! Ceremonia: ${ceremonia.lugar}. Recepción: ${recepcion.lugar}.`,
+    location: [ceremonia.lugar, ceremonia.direccion].filter(Boolean).join(', '),
+  });
+  googleCal = `https://calendar.google.com/calendar/render?${params}`;
+}
+const ics = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}boda-juli-y-juan.ics`;
+---
+
+<section id="detalles" class="seccion seccion--papel2 detalles" aria-labelledby="detalles-titulo">
+  <div class="contenedor">
+    <header class="encabezado revelar">
+      <span class="kicker">Cuándo y dónde</span>
+      <h2 id="detalles-titulo" class="titulo">Los detalles</h2>
+      <p class="subtitulo">Te esperamos para compartir cada momento de este día.</p>
+    </header>
+
+    <div class="tarjetas">
+      {
+        eventos.map((e, i) => (
+          <article class:list={['tarjeta', `tarjeta--${e.tono}`, 'revelar']} style={`--retraso: ${i * 0.15}s`}>
+            <div class="tarjeta-icono">
+              <Icono nombre={e.icono} />
+            </div>
+            <h3>{e.titulo}</h3>
+            <dl>
+              <div>
+                <dt>Fecha</dt>
+                <dd>{fecha}</dd>
+              </div>
+              <div>
+                <dt>Hora</dt>
+                <dd>{e.hora || 'Por confirmar'}</dd>
+              </div>
+              <div>
+                <dt>Lugar</dt>
+                <dd>
+                  {e.lugar}
+                  {e.direccion && <span class="direccion">{e.direccion}</span>}
+                </dd>
+              </div>
+            </dl>
+            <div class="acciones">
+              <a class="btn btn--pequeno btn--linea" href="#ubicacion" data-mapa={e.id}>
+                <Icono nombre="pin" /> Ver mapa
+              </a>
+              {e.mapa && (
+                <a class="btn btn--pequeno" href={mapsComoLlegar(e.mapa)} target="_blank" rel="noopener">
+                  <Icono nombre="navegar" /> Cómo llegar
+                </a>
+              )}
+              {e.mapa && (
+                <a class="enlace-waze" href={wazeComoLlegar(e.mapa)} target="_blank" rel="noopener">
+                  Abrir en Waze
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      googleCal && (
+        <div class="agendar revelar">
+          <p>
+            <Icono nombre="calendario" /> ¡Agéndalo para que no se te olvide!
+          </p>
+          <div class="agendar-botones">
+            <a class="btn btn--pequeno btn--azul" href={googleCal} target="_blank" rel="noopener">
+              Google Calendar
+            </a>
+            <a class="btn btn--pequeno btn--linea" href={ics} download>
+              Apple / Outlook
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .tarjetas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+
+  .tarjeta {
+    --acento: var(--azul-700);
+    --muesca: 14px;
+    position: relative;
+    padding: clamp(2rem, 4vw, 2.8rem) clamp(1.5rem, 4vw, 2.6rem);
+    text-align: center;
+    background-color: #fbf6ec;
+    background-image: var(--ruido);
+    background-blend-mode: multiply;
+    border-top: 6px solid var(--acento);
+    box-shadow: var(--sombra);
+    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  }
+
+  .tarjeta:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 2px 4px rgb(43 34 29 / 0.12), 0 24px 40px -12px rgb(43 34 29 / 0.35);
+  }
+
+  .tarjeta::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgb(168 131 74 / 0.45);
+    pointer-events: none;
+  }
+
+  .tarjeta--vino {
+    --acento: var(--vino-700);
+  }
+
+  .tarjeta-icono {
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    color: var(--papel);
+    background: var(--acento);
+    box-shadow:
+      0 0 0 4px #fbf6ec,
+      0 0 0 5px var(--oro);
+  }
+
+  .tarjeta-icono :global(.icono) {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  h3 {
+    font-family: var(--f-script);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 5vw, 3rem);
+    color: var(--acento);
+    margin-bottom: 1.2rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0 0 1.8rem;
+  }
+
+  dt {
+    font-family: var(--f-sc);
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--oro);
+  }
+
+  dd {
+    margin: 0.1rem 0 0;
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+
+  .direccion {
+    display: block;
+    font-weight: 500;
+    font-size: 0.85em;
+    font-style: italic;
+    color: var(--tinta-suave);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+  }
+
+  .tarjeta--vino .btn--linea {
+    --btn-fg: var(--vino-700);
+  }
+  .tarjeta--azul .btn--linea {
+    --btn-fg: var(--azul-700);
+  }
+  .tarjeta--azul .btn:not(.btn--linea) {
+    --btn-bg: var(--azul-800);
+  }
+
+  .enlace-waze {
+    flex-basis: 100%;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--tinta-suave);
+  }
+
+  .agendar {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
+    text-align: center;
+  }
+
+  .agendar p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--f-fell);
+    font-style: italic;
+    font-size: 1.2em;
+    color: var(--vino-800);
+  }
+
+  .agendar p :global(.icono) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .agendar-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+  }
+
+  @media (max-width: 720px) {
+    .tarjetas {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

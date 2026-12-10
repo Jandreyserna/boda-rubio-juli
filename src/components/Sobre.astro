@@ -1,0 +1,381 @@
+---
+/**
+ * Sobre de bienvenida: el invitado rompe el sello de lacre para abrir la invitación.
+ * Se muestra una sola vez por visita (sessionStorage).
+ */
+import { boda } from '../data/boda';
+const { novia, novio } = boda;
+---
+
+<div id="sobre" class="sobre" role="dialog" aria-modal="true" aria-labelledby="sobre-titulo" hidden>
+  <div class="sobre-escena">
+    <p class="sobre-kicker" id="sobre-titulo">Tienes una invitación</p>
+
+    <div class="env-wrap">
+      <div class="env" aria-hidden="true">
+        <div class="env-atras"></div>
+        <div class="env-carta">
+          <span class="carta-kicker">Nos casamos</span>
+          <span class="carta-nombres">{novia.apodo} <em>&</em> {novio.apodo}</span>
+          <span class="carta-linea"></span>
+        </div>
+        <svg class="env-frente" viewBox="0 0 155 100" preserveAspectRatio="none">
+          <path d="M0 0 L73 55 L0 100 Z" fill="#e6d7ba" />
+          <path d="M155 0 L82 55 L155 100 Z" fill="#e6d7ba" />
+          <path d="M0 100 L77.5 47 L155 100 Z" fill="#eee2ca" />
+          <path d="M0 100 L77.5 47 L155 100" fill="none" stroke="#b79f78" stroke-width=".4" />
+          <path d="M0 0 L73 55 M155 0 L82 55" fill="none" stroke="#c4ad87" stroke-width=".35" />
+        </svg>
+        <div class="env-solapa">
+          <svg viewBox="0 0 155 60" preserveAspectRatio="none">
+            <path d="M0 0 H155 L80 58 Q77.5 60 75 58 Z" fill="#e1d0b0" stroke="#b79f78" stroke-width=".4" />
+          </svg>
+        </div>
+      </div>
+
+      <button class="sello" type="button" aria-label="Romper el sello y abrir la invitación">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="lacre" cx="38%" cy="32%" r="75%">
+              <stop offset="0" stop-color="#a23a52" />
+              <stop offset=".55" stop-color="#73192d" />
+              <stop offset="1" stop-color="#420b17" />
+            </radialGradient>
+          </defs>
+          <path
+            fill="url(#lacre)"
+            d="M50 3c7 0 9 4 15 5.5s11-.5 14 5.5 0 9 3 15 8 7 8 14.5-5 9-6 15 1 10-5 13.5-9 0-15 3-6.5 8-13.5 8-8-5-14-6.5-11 1.5-15-5 0-9.5-4-15S6 60 6 52s5-9 6.5-15-1.5-10.5 4.5-14 10 .5 16-2.5S43 3 50 3z"
+          />
+          <circle cx="50" cy="51" r="29" fill="none" stroke="#d2b781" stroke-width="1.2" opacity=".55" />
+          <circle cx="50" cy="51" r="25" fill="none" stroke="#2a0710" stroke-width=".8" opacity=".35" />
+        </svg>
+        <span class="sello-letras">J<em>&</em>J</span>
+      </button>
+    </div>
+
+    <p class="sobre-ayuda">Toca el sello para abrir</p>
+  </div>
+
+  <button class="sobre-saltar" type="button">Saltar <span aria-hidden="true">›</span></button>
+</div>
+
+<script is:inline>
+  (function () {
+    try {
+      if (sessionStorage.getItem('sobre-abierto')) return;
+    } catch (e) {}
+    var s = document.getElementById('sobre');
+    if (!s) return;
+    s.hidden = false;
+    document.documentElement.classList.add('con-sobre');
+  })();
+</script>
+
+<script>
+  const sobre = document.getElementById('sobre');
+  if (sobre && !sobre.hidden) {
+    const sello = sobre.querySelector<HTMLButtonElement>('.sello')!;
+    const saltar = sobre.querySelector<HTMLButtonElement>('.sobre-saltar')!;
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cerrando = false;
+
+    const terminar = () => {
+      sobre.hidden = true;
+      document.documentElement.classList.remove('con-sobre');
+      try {
+        sessionStorage.setItem('sobre-abierto', '1');
+      } catch {}
+      document.dispatchEvent(new CustomEvent('sobre:abierto'));
+      document.getElementById('inicio')?.focus({ preventScroll: true });
+    };
+
+    const abrir = (rapido = false) => {
+      if (cerrando) return;
+      cerrando = true;
+      if (rapido || reducido) {
+        sobre.classList.add('saliendo');
+        setTimeout(terminar, reducido ? 50 : 500);
+        return;
+      }
+      sobre.classList.add('abriendo');
+      setTimeout(() => sobre.classList.add('saliendo'), 2100);
+      setTimeout(terminar, 2900);
+    };
+
+    sello.addEventListener('click', () => abrir());
+    saltar.addEventListener('click', () => abrir(true));
+    sobre.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') abrir(true);
+    });
+    requestAnimationFrame(() => sello.focus({ preventScroll: true }));
+  }
+</script>
+
+<style>
+  .sobre {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    color: var(--papel);
+    background-color: var(--azul-950);
+    background-image:
+      radial-gradient(ellipse at 50% 40%, rgb(43 70 112 / 0.55), transparent 65%),
+      radial-gradient(circle at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%),
+      radial-gradient(rgb(210 183 129 / 0.12) 1px, transparent 1.4px);
+    background-size:
+      auto,
+      auto,
+      22px 22px;
+    transition:
+      opacity 0.8s var(--ease),
+      visibility 0.8s;
+  }
+
+  .sobre[hidden] {
+    display: none;
+  }
+
+  .sobre.saliendo {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .sobre-escena {
+    display: grid;
+    justify-items: center;
+    gap: 1.6rem;
+    width: 100%;
+    animation: entrar 1.2s var(--ease) both;
+  }
+
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+    }
+  }
+
+  .sobre-kicker {
+    font-family: var(--f-sc);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    color: var(--oro-claro);
+    margin: 0;
+    text-align: center;
+  }
+
+  .sobre-ayuda {
+    font-family: var(--f-fell);
+    font-style: italic;
+    color: rgb(244 236 221 / 0.75);
+    margin: 0;
+    transition: opacity 0.4s;
+  }
+
+  .abriendo .sobre-ayuda {
+    opacity: 0;
+  }
+
+  .env-wrap {
+    position: relative;
+    width: min(86vw, 440px);
+    aspect-ratio: 1.55;
+    transition: transform 0.8s var(--ease);
+  }
+
+  .saliendo .env-wrap {
+    transform: scale(1.08) translateY(-10px);
+  }
+
+  .env {
+    position: absolute;
+    inset: 0;
+    perspective: 1400px;
+    filter: drop-shadow(0 22px 30px rgb(0 0 0 / 0.45));
+  }
+
+  .env-atras {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #cdb894, #dbc8a6 45%, #d4bf9b);
+  }
+
+  .env-carta {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 7%;
+    height: 86%;
+    z-index: 2;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0.2rem;
+    padding-top: 9%;
+    color: var(--vino-800);
+    background-color: #fbf6ec;
+    background-image: var(--ruido);
+    background-blend-mode: multiply;
+    border-radius: 2px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+    transition: transform 1s var(--ease) 1s;
+  }
+
+  .abriendo .env-carta {
+    transform: translateY(-58%);
+  }
+
+  .carta-kicker {
+    font-family: var(--f-sc);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: clamp(0.62rem, 2.2vw, 0.8rem);
+    color: var(--oro);
+  }
+
+  .carta-nombres {
+    font-family: var(--f-script);
+    font-size: clamp(2rem, 8vw, 3rem);
+    line-height: 1.1;
+  }
+
+  .carta-nombres em {
+    font-style: normal;
+    color: var(--azul-700);
+  }
+
+  .carta-linea {
+    width: 40%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--oro), transparent);
+  }
+
+  .env-frente {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+
+  .env-solapa {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    z-index: 4;
+    transform-origin: top center;
+    transition:
+      transform 0.75s var(--ease) 0.35s,
+      z-index 0s linear 0.75s;
+  }
+
+  .env-solapa svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.18));
+  }
+
+  .abriendo .env-solapa {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+
+  .sello {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    z-index: 5;
+    width: clamp(72px, 20vw, 96px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    translate: -50% -50%;
+    transition:
+      transform 0.45s var(--ease),
+      opacity 0.45s var(--ease);
+    animation: latido 2.4s ease-in-out infinite;
+  }
+
+  .sello svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.4));
+  }
+
+  .sello-letras {
+    position: relative;
+    font-family: var(--f-script);
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    color: #f1dcc0;
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.45);
+  }
+
+  .sello-letras em {
+    font-style: normal;
+    font-size: 0.7em;
+    margin: 0 0.05em;
+    color: var(--oro-claro);
+  }
+
+  .sello:hover,
+  .sello:focus-visible {
+    animation: none;
+    transform: scale(1.08) rotate(-4deg);
+  }
+
+  .sello:focus-visible {
+    outline: 2px dashed var(--oro-claro);
+    outline-offset: 6px;
+  }
+
+  .abriendo .sello {
+    animation: none;
+    transform: scale(1.35) rotate(12deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes latido {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+
+  .sobre-saltar {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.5rem 0.9rem;
+    font-family: var(--f-sc);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgb(244 236 221 / 0.7);
+    background: none;
+    border: 1px solid rgb(244 236 221 / 0.25);
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+
+  .sobre-saltar:hover {
+    color: var(--papel);
+    border-color: rgb(244 236 221 / 0.6);
+  }
+</style>

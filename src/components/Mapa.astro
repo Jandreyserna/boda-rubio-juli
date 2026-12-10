@@ -1,0 +1,376 @@
+---
+import Icono from './Icono.astro';
+import { boda, mapsEmbed, mapsComoLlegar } from '../data/boda';
+
+const { ceremonia, recepcion } = boda;
+const mismoLugar = ceremonia.mapa === recepcion.mapa;
+const sinUbicacion = !ceremonia.mapa && !recepcion.mapa;
+
+const lugares = (mismoLugar ? [ceremonia] : [ceremonia, recepcion]).map((l, i) => ({
+  id: i === 0 ? 'ceremonia' : 'recepcion',
+  titulo: mismoLugar && !sinUbicacion ? 'Ceremonia y recepción' : l.titulo,
+  lugar: l.lugar,
+  direccion: l.direccion,
+  embed: mapsEmbed(l.mapa),
+  llegar: mapsComoLlegar(l.mapa),
+  tieneMapa: Boolean(l.mapa),
+}));
+---
+
+<section id="ubicacion" class="seccion seccion--azul ubicacion" aria-labelledby="ubicacion-titulo">
+  <div class="contenedor">
+    <header class="encabezado revelar">
+      <span class="kicker">Cómo llegar</span>
+      <h2 id="ubicacion-titulo" class="titulo">Ubicación</h2>
+      {
+        sinUbicacion ? (
+          <p class="subtitulo">Muy pronto publicaremos aquí la ubicación exacta de la celebración.</p>
+        ) : (
+          <p class="subtitulo">Toca el mapa para explorarlo o pide indicaciones desde tu celular.</p>
+        )
+      }
+    </header>
+
+    <div class="postal revelar">
+      {
+        lugares.length > 1 && (
+          <div class="pestanas" role="tablist" aria-label="Elige el lugar">
+            {lugares.map((l, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${l.id}`}
+                aria-controls="mapa-panel"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                data-embed={l.embed}
+                data-llegar={l.llegar}
+                data-tiene-mapa={l.tieneMapa ? '1' : ''}
+                data-lugar={l.lugar}
+                data-direccion={l.direccion}
+                data-id={l.id}
+              >
+                <Icono nombre={i === 0 ? 'anillos' : 'copas'} />
+                {l.titulo}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="postal-cuerpo" id="mapa-panel" role={lugares.length > 1 ? 'tabpanel' : undefined}>
+        <div class="mapa-marco">
+          <iframe
+            class="mapa"
+            title={`Mapa: ${lugares[0].lugar}`}
+            src={lugares[0].embed}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+        </div>
+
+        <aside class="postal-lado">
+          <div class="estampilla" aria-hidden="true">
+            <div class="estampilla-int">
+              <span class="script">J&J</span>
+              <small>Correo del amor</small>
+            </div>
+          </div>
+          <div class="matasellos" aria-hidden="true">
+            <span>{boda.ciudad || 'Colombia'}</span>
+          </div>
+
+          <p class="postal-titulo" data-campo="titulo">{lugares[0].titulo}</p>
+          <p class="postal-lugar" data-campo="lugar">{lugares[0].lugar}</p>
+          <p class="postal-dir" data-campo="direccion">{lugares[0].direccion}</p>
+          <a
+            class="btn btn--pequeno"
+            data-campo="llegar"
+            href={lugares[0].llegar}
+            target="_blank"
+            rel="noopener"
+            hidden={!lugares[0].tieneMapa}
+          >
+            <Icono nombre="navegar" /> Abrir en Google Maps
+          </a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.pestanas [role="tab"]')];
+  const iframe = document.querySelector<HTMLIFrameElement>('.ubicacion .mapa')!;
+  const campo = (n: string) => document.querySelector<HTMLElement>(`.ubicacion [data-campo="${n}"]`)!;
+
+  const seleccionar = (tab: HTMLButtonElement, foco = false) => {
+    tabs.forEach((t) => {
+      const activo = t === tab;
+      t.setAttribute('aria-selected', String(activo));
+      t.tabIndex = activo ? 0 : -1;
+    });
+    if (iframe.src !== tab.dataset.embed) iframe.src = tab.dataset.embed!;
+    iframe.title = `Mapa: ${tab.dataset.lugar}`;
+    campo('titulo').textContent = tab.textContent!.trim();
+    campo('lugar').textContent = tab.dataset.lugar ?? '';
+    campo('direccion').textContent = tab.dataset.direccion ?? '';
+    const llegar = campo('llegar') as HTMLAnchorElement;
+    llegar.href = tab.dataset.llegar!;
+    llegar.hidden = !tab.dataset.tieneMapa;
+    if (foco) tab.focus();
+  };
+
+  tabs.forEach((t, i) => {
+    t.tabIndex = i === 0 ? 0 : -1;
+    t.addEventListener('click', () => seleccionar(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const sig = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      seleccionar(sig, true);
+    });
+  });
+
+  // Los botones "Ver mapa" de las tarjetas eligen el lugar correspondiente
+  document.querySelectorAll<HTMLAnchorElement>('[data-mapa]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const tab = tabs.find((t) => t.dataset.id === a.dataset.mapa);
+      if (tab) seleccionar(tab);
+    });
+  });
+</script>
+
+<style>
+  .postal {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+
+  .pestanas {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .pestanas button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    font-family: var(--f-sc);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(244 236 221 / 0.8);
+    background: transparent;
+    border: 1px solid rgb(244 236 221 / 0.3);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.3s var(--ease);
+  }
+
+  .pestanas button :global(.icono) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .pestanas button[aria-selected='true'] {
+    color: var(--azul-900);
+    background: var(--papel);
+    border-color: var(--papel);
+  }
+
+  .pestanas button:not([aria-selected='true']):hover {
+    border-color: var(--oro-claro);
+    color: var(--papel);
+  }
+
+  .postal-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: clamp(0.8rem, 2vw, 1.2rem);
+    color: var(--tinta);
+    background-color: #f8f1e3;
+    background-image: var(--ruido);
+    background-blend-mode: multiply;
+    border-radius: var(--radio);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+    rotate: -0.6deg;
+  }
+
+  .mapa-marco {
+    position: relative;
+    min-height: 340px;
+    border: 1px solid rgb(168 131 74 / 0.6);
+    padding: 6px;
+    background: #efe5d1;
+  }
+
+  .mapa {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    border: 0;
+    filter: sepia(0.5) saturate(0.75) hue-rotate(-10deg) contrast(0.95);
+    transition: filter 0.6s var(--ease);
+  }
+
+  .mapa-marco:hover .mapa,
+  .mapa-marco:focus-within .mapa {
+    filter: none;
+  }
+
+  .postal-lado {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 1rem 0.5rem 0.6rem clamp(0.5rem, 2vw, 1.5rem);
+    border-left: 1px dashed rgb(168 131 74 / 0.7);
+    min-height: 300px;
+  }
+
+  .estampilla {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 92px;
+    height: 112px;
+    padding: 6px;
+    background: #fbf6ec;
+    rotate: 4deg;
+    /* borde dentado de estampilla: centro sólido + perforaciones en el contorno */
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      radial-gradient(circle 3.5px, #0000 95%, #000) -5px -5px / 10px 10px round;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
+  }
+
+  .estampilla-int {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    height: 100%;
+    color: var(--papel);
+    background:
+      linear-gradient(160deg, var(--vino-700), var(--vino-900) 55%, var(--azul-800));
+    text-align: center;
+  }
+
+  .estampilla-int .script {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .estampilla-int small {
+    font-family: var(--f-sc);
+    font-size: 0.52rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .matasellos {
+    position: absolute;
+    top: 2.6rem;
+    right: 6.4rem;
+    display: grid;
+    place-items: center;
+    width: 86px;
+    height: 86px;
+    border: 2px solid rgb(30 50 83 / 0.55);
+    border-radius: 50%;
+    rotate: -14deg;
+    pointer-events: none;
+  }
+
+  .matasellos::before,
+  .matasellos::after {
+    content: '';
+    position: absolute;
+    left: 70%;
+    width: 120px;
+    height: 0;
+    border-top: 2px solid rgb(30 50 83 / 0.4);
+  }
+
+  .matasellos::before {
+    top: 36%;
+  }
+  .matasellos::after {
+    top: 58%;
+  }
+
+  .matasellos span {
+    max-width: 70px;
+    font-family: var(--f-sc);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    color: rgb(30 50 83 / 0.7);
+  }
+
+  .postal-titulo {
+    font-family: var(--f-sc);
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--oro);
+    margin: 0;
+  }
+
+  .postal-lugar {
+    font-family: var(--f-script);
+    font-size: clamp(1.9rem, 3.4vw, 2.4rem);
+    line-height: 1.1;
+    color: var(--vino-700);
+    margin: 0;
+  }
+
+  .postal-dir {
+    font-style: italic;
+    color: var(--tinta-suave);
+    margin: 0 0 0.9rem;
+    min-height: 1em;
+    width: 100%;
+    border-bottom: 1px solid rgb(168 131 74 / 0.45);
+    padding-bottom: 0.6rem;
+  }
+
+  .postal-lado .btn {
+    margin-top: 0.4rem;
+  }
+
+  @media (max-width: 760px) {
+    .postal-cuerpo {
+      grid-template-columns: 1fr;
+      rotate: 0deg;
+    }
+
+    .postal-lado {
+      border-left: 0;
+      border-top: 1px dashed rgb(168 131 74 / 0.7);
+      min-height: 230px;
+      padding-top: 1.2rem;
+    }
+
+    .estampilla {
+      width: 76px;
+      height: 94px;
+      top: 1rem;
+    }
+
+    .matasellos {
+      top: 2.4rem;
+      right: 5.4rem;
+      width: 72px;
+      height: 72px;
+    }
+  }
+</style>

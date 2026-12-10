@@ -1,0 +1,17 @@
+# dependencias y compilación
+node_modules/
+dist/
+.astro/
+
+# fotos originales en alta resolución (muy pesadas para el repositorio).
+# Las versiones optimizadas viven en src/assets/fotos
+images/
+
+# sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.log
+.env
+.env.*

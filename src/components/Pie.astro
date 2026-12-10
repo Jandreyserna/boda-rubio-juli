@@ -1,0 +1,102 @@
+---
+import Ornamento from './Ornamento.astro';
+import { boda, fechaPartes } from '../data/boda';
+
+const f = fechaPartes();
+---
+
+<footer class="pie">
+  <div class="pie-monograma" aria-hidden="true">
+    <span>J</span><em>&</em><span>J</span>
+  </div>
+  <p class="pie-nombres">{boda.novia.apodo} & {boda.novio.apodo}</p>
+  {f && <p class="pie-fecha">{f.numerica}</p>}
+  <Ornamento class="pie-orn" />
+  {boda.hashtag && <p class="pie-hashtag">Comparte tus fotos con <strong>{boda.hashtag}</strong></p>}
+  <p class="pie-gracias">Gracias por ser parte de nuestra historia.</p>
+  <a class="pie-arriba" href="#inicio">Volver al inicio ↑</a>
+</footer>
+
+<style>
+  .pie {
+    position: relative;
+    padding: 4.5rem 1.25rem 3rem;
+    text-align: center;
+    color: rgb(244 236 221 / 0.85);
+    background-color: var(--azul-950);
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgb(115 25 45 / 0.35), transparent 60%),
+      radial-gradient(rgb(210 183 129 / 0.08) 1px, transparent 1.4px);
+    background-size:
+      auto,
+      22px 22px;
+  }
+
+  .pie-monograma {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.1em;
+    font-family: var(--f-script);
+    font-size: 4rem;
+    line-height: 1;
+  }
+
+  .pie-monograma span:first-child {
+    color: var(--vino-400);
+  }
+  .pie-monograma span:last-child {
+    color: var(--azul-300);
+  }
+  .pie-monograma em {
+    font-style: normal;
+    font-size: 0.6em;
+    color: var(--oro-claro);
+  }
+
+  .pie-nombres {
+    font-family: var(--f-sc);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    margin: 0.6rem 0 0.2rem;
+    color: var(--papel);
+  }
+
+  .pie-fecha {
+    font-family: var(--f-sc);
+    letter-spacing: 0.25em;
+    font-size: 0.85rem;
+    color: var(--oro-claro);
+    margin: 0;
+  }
+
+  .pie :global(.pie-orn) {
+    color: rgb(210 183 129 / 0.6);
+    width: min(200px, 60%);
+  }
+
+  .pie-hashtag strong {
+    font-weight: 600;
+    color: var(--papel);
+  }
+
+  .pie-gracias {
+    font-family: var(--f-fell);
+    font-style: italic;
+  }
+
+  .pie-arriba {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: var(--f-sc);
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--oro-claro);
+    text-decoration: none;
+  }
+
+  .pie-arriba:hover {
+    color: var(--papel);
+  }
+</style>

@@ -1,0 +1,270 @@
+---
+import { boda } from '../data/boda';
+
+const enlaces = [
+  { href: '#novios', texto: 'Los novios' },
+  { href: '#detalles', texto: 'Detalles' },
+  { href: '#ubicacion', texto: 'Ubicación' },
+  { href: '#itinerario', texto: 'Itinerario' },
+  { href: '#vestimenta', texto: 'Vestimenta' },
+  { href: '#regalos', texto: 'Regalos' },
+  { href: '#galeria', texto: 'Galería' },
+];
+---
+
+<header class="nav" data-nav>
+  <a class="nav-logo" href="#inicio" aria-label={`Inicio · ${boda.novia.apodo} y ${boda.novio.apodo}`}>
+    J<span>&</span>J
+  </a>
+
+  <button class="nav-boton" type="button" aria-expanded="false" aria-controls="nav-menu">
+    <span class="nav-hamb" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="nav-boton-texto">Menú</span>
+  </button>
+
+  <nav id="nav-menu" class="nav-menu" aria-label="Secciones">
+    <ul>
+      {
+        enlaces.map((e) => (
+          <li>
+            <a href={e.href}>{e.texto}</a>
+          </li>
+        ))
+      }
+      <li class="nav-cta">
+        <a href="#rsvp" class="btn btn--pequeno">Confirmar asistencia</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const boton = nav.querySelector<HTMLButtonElement>('.nav-boton')!;
+  const menu = nav.querySelector<HTMLElement>('.nav-menu')!;
+
+  const alternar = (abrir: boolean) => {
+    boton.setAttribute('aria-expanded', String(abrir));
+    nav.classList.toggle('abierto', abrir);
+    document.body.style.overflow = abrir ? 'hidden' : '';
+  };
+
+  boton.addEventListener('click', () => alternar(boton.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) alternar(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('abierto')) {
+      alternar(false);
+      boton.focus();
+    }
+  });
+
+  // Fondo de papel al bajar
+  const alDesplazar = () => nav.classList.toggle('con-fondo', window.scrollY > 40);
+  alDesplazar();
+  window.addEventListener('scroll', alDesplazar, { passive: true });
+
+  // Resalta la sección visible
+  const enlaces = new Map<string, HTMLAnchorElement>();
+  menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => enlaces.set(a.hash.slice(1), a));
+  const io = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        enlaces.forEach((a) => a.removeAttribute('aria-current'));
+        enlaces.get(e.target.id)?.setAttribute('aria-current', 'true');
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  enlaces.forEach((_, id) => {
+    const s = document.getElementById(id);
+    if (s) io.observe(s);
+  });
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem clamp(1rem, 3vw, 2rem);
+    transition:
+      background-color 0.4s,
+      box-shadow 0.4s,
+      padding 0.4s;
+  }
+
+  .nav.con-fondo {
+    padding-block: 0.45rem;
+    background-color: rgb(244 236 221 / 0.93);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 1px 0 rgb(168 131 74 / 0.35);
+  }
+
+  /* backdrop-filter crearía un contenedor para el menú fijo en móvil */
+  .nav.abierto {
+    backdrop-filter: none;
+  }
+
+  .nav-logo {
+    font-family: var(--f-script);
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--vino-700);
+    text-decoration: none;
+  }
+
+  .nav-logo span {
+    font-size: 0.7em;
+    color: var(--azul-700);
+    margin-inline: 0.06em;
+  }
+
+  .nav-menu ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.8rem, 1.6vw, 1.6rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-menu a:not(.btn) {
+    position: relative;
+    font-family: var(--f-sc);
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--tinta);
+    padding-block: 0.3rem;
+  }
+
+  .nav-menu a:not(.btn)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--vino-600);
+    transform: scaleX(0);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .nav-menu a:not(.btn):hover::after,
+  .nav-menu a[aria-current]::after {
+    transform: scaleX(1);
+  }
+
+  .nav-menu a[aria-current]:not(.btn) {
+    color: var(--vino-700);
+  }
+
+  .nav-boton {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    font-family: var(--f-sc);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--vino-800);
+    background: none;
+    border: 1px solid rgb(115 25 45 / 0.35);
+    border-radius: var(--radio);
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+  }
+
+  .nav-hamb {
+    display: grid;
+    gap: 4px;
+    width: 18px;
+  }
+
+  .nav-hamb span {
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease), opacity 0.3s;
+  }
+
+  .abierto .nav-hamb span:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  .abierto .nav-hamb span:nth-child(2) {
+    opacity: 0;
+  }
+  .abierto .nav-hamb span:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+
+  @media (max-width: 1080px) {
+    .nav-boton {
+      display: inline-flex;
+    }
+
+    .nav-menu {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background-color: var(--papel);
+      background-image: var(--ruido);
+      background-blend-mode: multiply;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.4s var(--ease),
+        visibility 0.4s;
+    }
+
+    .abierto .nav-menu {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nav-menu ul {
+      flex-direction: column;
+      gap: 1.4rem;
+      text-align: center;
+    }
+
+    .nav-menu a:not(.btn) {
+      font-size: 1.15rem;
+    }
+
+    .nav-menu li {
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 0.5s var(--ease),
+        transform 0.5s var(--ease);
+    }
+
+    .abierto .nav-menu li {
+      opacity: 1;
+      transform: none;
+    }
+
+    .abierto .nav-menu li:nth-child(2) { transition-delay: 0.04s; }
+    .abierto .nav-menu li:nth-child(3) { transition-delay: 0.08s; }
+    .abierto .nav-menu li:nth-child(4) { transition-delay: 0.12s; }
+    .abierto .nav-menu li:nth-child(5) { transition-delay: 0.16s; }
+    .abierto .nav-menu li:nth-child(6) { transition-delay: 0.2s; }
+    .abierto .nav-menu li:nth-child(7) { transition-delay: 0.24s; }
+    .abierto .nav-menu li:nth-child(8) { transition-delay: 0.28s; }
+
+    .nav-cta {
+      margin-top: 0.8rem;
+    }
+  }
+</style>
