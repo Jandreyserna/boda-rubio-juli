@@ -4,7 +4,7 @@ import foto from '../assets/fotos/dsc_0276.jpg';
 import Ornamento from './Ornamento.astro';
 import { boda } from '../data/boda';
 
-const { novia, novio, frase, invitacion } = boda;
+const { novia, novio, frase, invitacion, fe } = boda;
 
 const personas = [
   {
@@ -99,6 +99,7 @@ const personas = [
     <div class="carta revelar">
       <p class="invitacion">{invitacion}</p>
       <Ornamento />
+      {fe && <p class="fe">{fe}</p>}
       <blockquote>
         <p>“{frase.texto}”</p>
         {frase.autor && <cite>— {frase.autor}</cite>}
@@ -346,6 +347,14 @@ const personas = [
     font-size: clamp(1.25rem, 2.4vw, 1.5rem);
     line-height: 1.55;
     margin: 0;
+  }
+
+  .fe {
+    font-size: clamp(1.1rem, 2vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--azul-800);
+    margin: 0 auto 1.6rem;
+    max-width: 34rem;
   }
 
   blockquote {

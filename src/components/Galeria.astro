@@ -13,27 +13,42 @@ const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*
   eager: true,
 });
 
-// Pies de foto opcionales (nombre del archivo → texto)
-const pies: Record<string, string> = {
-  dsc_0204: 'El anillo',
-  dsc_0240: '¡Dijo que sí!',
-  dsc_0249: 'Tú y yo',
-  dsc_0273: 'Mi lugar favorito',
-  dsc_0276: 'Para siempre',
-  dsc_0285: 'Contigo, todo',
+// Orden y pies de foto (nombre del archivo sin extensión → texto).
+// Las fotos que no estén en esta lista aparecen al final, sin pie.
+// `foco` (opcional) elige qué parte de la foto se ve en el recorte, como en CSS object-position.
+const orden: { nombre: string; pie?: string; foco?: string }[] = [
+  { nombre: 'dsc_0240', pie: '¡Dijo que sí!' },
+  { nombre: 'img-20250201-wa0254', pie: 'A donde tú vayas' },
+  { nombre: 'dsc_0204', pie: 'El anillo' },
+  { nombre: '_mg_8450', pie: 'De la mano' },
+  { nombre: 'dsc_0249', pie: 'Tú y yo' },
+  { nombre: 'screenshot_20260623_215642_video-player-1', pie: 'En Su Palabra', foco: '65% center' },
+  { nombre: 'dsc_0273', pie: 'Mi lugar favorito' },
+  { nombre: 'img-20251117-wa0078', pie: 'Espera en Dios' },
+  { nombre: 'dsc_0276', pie: 'Para siempre' },
+  { nombre: 'img-20240801-wa0064', pie: 'Nuestras aventuras' },
+  { nombre: 'dsc_0285', pie: 'Contigo, todo' },
+];
+
+const posicion = (nombre: string) => {
+  const i = orden.findIndex((o) => o.nombre === nombre);
+  return i === -1 ? Infinity : i;
 };
 
 const fotos = await Promise.all(
   Object.entries(archivos)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(async ([ruta, mod], i) => {
-      const nombre = ruta.split('/').pop()!.replace(/\.\w+$/, '');
+    .map(([ruta, mod]) => ({ nombre: ruta.split('/').pop()!.replace(/\.\w+$/, ''), mod }))
+    .sort((a, b) => posicion(a.nombre) - posicion(b.nombre) || a.nombre.localeCompare(b.nombre))
+    .map(async ({ nombre, mod }, i) => {
+      const datos = orden.find((o) => o.nombre === nombre);
+      const pie = datos?.pie ?? '';
       const grande = await getImage({ src: mod.default, width: 1600, format: 'webp', quality: 82 });
       return {
         src: mod.default,
         grande: grande.src,
-        pie: pies[nombre] ?? '',
-        alt: `Foto ${i + 1} de ${boda.novio.apodo} y ${boda.novia.apodo}${pies[nombre] ? `: ${pies[nombre]}` : ''}`,
+        pie,
+        foco: datos?.foco ?? 'center',
+        alt: `Foto ${i + 1} de ${boda.novio.apodo} y ${boda.novia.apodo}${pie ? `: ${pie}` : ''}`,
         giro: [-2.5, 1.8, -1.2, 2.4, -1.8, 1.2][i % 6],
       };
     }),
@@ -55,7 +70,7 @@ const fotos = await Promise.all(
             <button
               type="button"
               class="polaroid"
-              style={`--giro: ${f.giro}deg`}
+              style={`--giro: ${f.giro}deg; --foco: ${f.foco}`}
               data-indice={i}
               data-grande={f.grande}
               data-pie={f.pie}
@@ -133,13 +148,22 @@ const fotos = await Promise.all(
 </script>
 
 <style>
+  /* Flex en vez de grid para que la última fila incompleta quede centrada */
   .polaroids {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
+    --columnas: 3;
+    --gap-x: clamp(1rem, 3vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(1.5rem, 4vw, 3rem) var(--gap-x);
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .polaroids > li {
+    flex: 0 0 calc((100% - (var(--columnas) - 1) * var(--gap-x)) / var(--columnas));
+    min-width: 0;
   }
 
   .polaroid {
@@ -168,6 +192,7 @@ const fotos = await Promise.all(
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    object-position: var(--foco, center);
     filter: sepia(0.35) saturate(0.8) contrast(1.05);
     transition: filter 0.6s var(--ease);
   }
@@ -313,13 +338,14 @@ const fotos = await Promise.all(
 
   @media (max-width: 1000px) {
     .polaroids {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      --columnas: 2;
     }
   }
 
   @media (max-width: 640px) {
     .polaroids {
-      gap: 1.4rem 0.9rem;
+      --gap-x: 0.9rem;
+      row-gap: 1.4rem;
     }
 
     .polaroid {

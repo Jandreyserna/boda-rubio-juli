@@ -34,11 +34,12 @@ export const boda = {
   duracionHoras: 8,
   ciudad: 'Coveñas, Sucre',
 
-  invitacion:
-    'Con la alegría de nuestras familias, tenemos el honor de invitarte a celebrar el día en que uniremos nuestras vidas.',
+  invitacion: 'Con mucha alegría, queremos invitarte a celebrar con nosotros el día en que uniremos nuestras vidas.',
+  /** Texto de fe que aparece entre la invitación y el versículo. Déjenlo en '' para ocultarlo. */
+  fe: 'Reconocemos que hasta aquí nos ha traído Dios. Fuimos creados por Él, somos de Él y queremos que nuestra unión sea para Él.',
   frase: {
-    texto: 'Amar no es mirarse el uno al otro; es mirar juntos en la misma dirección.',
-    autor: 'Antoine de Saint-Exupéry',
+    texto: 'Porque de él, y por él, y para él, son todas las cosas. A él sea la gloria por los siglos. Amén.',
+    autor: 'Romanos 11:36',
   },
 
   /**
