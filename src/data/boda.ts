@@ -14,11 +14,15 @@ export const boda = {
   novia: {
     nombre: 'Juliana Sofia Valencia Henao',
     apodo: 'Juli',
+    /** Cómo le dicen todos (solo en "Para todos, …" de la sección Los novios). */
+    paraTodos: 'Juli',
     color: 'el vinotinto',
   },
   novio: {
     nombre: 'Juan David Rubio Suaza',
     apodo: 'Juan',
+    /** Cómo le dicen todos (solo en "Para todos, …" de la sección Los novios). */
+    paraTodos: 'Rubio',
     color: 'el azul, en todos sus tonos',
   },
 
