@@ -138,12 +138,12 @@ export const boda = {
     titulo: 'Nuestra historia',
     subtitulo: 'Los momentos que nos trajeron hasta aquí. Toca una foto para verla en grande.',
     capitulos: [
-      { pie: 'Así empezó nuestra historia' },
-      { pie: 'Juntos, cada vez más alto' },
-      { pie: 'Aprendimos a esperar en Dios…' },
-      { pie: '…y a caminar de Su mano' },
-      { pie: 'Con Su Palabra en el centro', foco: '65% center' },
-      { pie: 'Hasta que llegó la gran pregunta…' },
+      { pie: 'Donde todo comenzó...' },
+      { pie: 'Compartiendo lugares y momentos...' },
+      { pie: 'Disfrutando de nuestra compañía…' },
+      { pie: 'Aprendiendo a caminar de la mano…' },
+      { pie: 'Y con la guía de Dios, nuestra historia siguió creciendo…' },
+      { pie: 'Y ahora será un para siempre.' },
       { pie: '…y un sí para siempre' },
     ] as { pie: string; foco?: string }[],
     /** Última tarjeta, sin foto: lleva a confirmar asistencia. Déjenla en '' para ocultarla. */
