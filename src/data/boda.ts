@@ -124,6 +124,28 @@ export const boda = {
       'Lo más valioso para nosotros es compartir este día contigo. Tu presencia, tu cariño y tu alegría son todo lo que deseamos.',
   },
 
+  /**
+   * Galería contada como historia. Las fotos están en src/assets/galeria
+   * numeradas (1.jpg, 2.jpg, …) y se muestran en ese orden: el primer pie
+   * es para 1.jpg, el segundo para 2.jpg, etc.
+   * `foco` (opcional) elige qué parte de la foto se ve en el recorte (CSS object-position).
+   */
+  historia: {
+    titulo: 'Nuestra historia',
+    subtitulo: 'Los momentos que nos trajeron hasta aquí. Toca una foto para verla en grande.',
+    capitulos: [
+      { pie: 'Así empezó nuestra historia' },
+      { pie: 'Juntos, cada vez más alto' },
+      { pie: 'Aprendimos a esperar en Dios…' },
+      { pie: '…y a caminar de Su mano' },
+      { pie: 'Con Su Palabra en el centro', foco: '65% center' },
+      { pie: 'Hasta que llegó la gran pregunta…' },
+      { pie: '…y un sí para siempre' },
+    ] as { pie: string; foco?: string }[],
+    /** Última tarjeta, sin foto: lleva a confirmar asistencia. Déjenla en '' para ocultarla. */
+    continuara: 'El próximo capítulo, contigo',
+  },
+
   rsvp: {
     /** Completa la frase "Por favor, confírmanos ___." Ej. 'antes del 15 de agosto de 2027'. */
     fechaLimite: 'a más tardar en agosto de 2027',

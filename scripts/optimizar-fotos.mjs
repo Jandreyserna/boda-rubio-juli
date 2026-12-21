@@ -1,6 +1,7 @@
 // Reduce las fotos originales (muy pesadas) a un tamaño apto para la web.
 // Uso:  node scripts/optimizar-fotos.mjs [carpetaOrigen] [carpetaDestino] [carpetaMiniaturas]
-// Por defecto lee ./images y escribe en ./src/assets/fotos.
+// Por defecto lee ./images y escribe en ./src/assets/galeria (las fotos de la galería).
+// Numérenlas (1.jpg, 2.jpg, …): la galería las muestra en ese orden.
 // Solo procesa las fotos nuevas; añadan --forzar para regenerarlas todas.
 import sharp from 'sharp';
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ import crypto from 'node:crypto';
 const forzar = process.argv.includes('--forzar');
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const srcDir = args[0] ?? 'images';
-const outDir = args[1] ?? 'src/assets/fotos';
+const outDir = args[1] ?? 'src/assets/galeria';
 const previewDir = args[2]; // opcional: miniaturas para revisar
 
 fs.mkdirSync(outDir, { recursive: true });

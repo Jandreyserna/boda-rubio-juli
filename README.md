@@ -28,9 +28,13 @@ Mientras un dato esté vacío (`''`), la página muestra “Por confirmar”.
 
 ### Fotos
 
-1. Pongan las fotos originales en la carpeta `images/` (esa carpeta **no** se sube a GitHub, son muy pesadas).
-2. Ejecuten `node scripts/optimizar-fotos.mjs` → crea versiones livianas en `src/assets/fotos/`.
-3. Aparecen solas en la galería. Los pies de foto se editan en `src/components/Galeria.astro`.
+La galería cuenta **nuestra historia** en orden: cada foto es un capítulo.
+
+1. Pongan las fotos originales numeradas (`1.jpeg`, `2.jpeg`, …) en la carpeta `images/` (esa carpeta **no** se sube a GitHub, son muy pesadas).
+2. Ejecuten `node scripts/optimizar-fotos.mjs` → crea versiones livianas en `src/assets/galeria/` (solo procesa las nuevas; con `--forzar` las rehace todas).
+3. Aparecen solas en la galería, en orden. Los pies de foto se editan en `src/data/boda.ts` → `historia.capitulos` (el primero es para la foto 1, el segundo para la 2…).
+
+Las fotos de la portada, de “Los novios” y la imagen para compartir en redes están en `src/assets/fotos/`.
 
 ### Formulario de confirmación
 
@@ -56,7 +60,8 @@ Cada `git push` a la rama `main` ejecuta [`.github/workflows/deploy.yml`](.githu
 src/
   data/boda.ts          ← ✏️ toda la información de la boda
   components/           ← cada sección de la página
-  assets/fotos/         ← fotos optimizadas
+  assets/galeria/       ← fotos de la historia (1.jpg, 2.jpg, …)
+  assets/fotos/         ← portada, novios e imagen para compartir
   styles/global.css     ← colores, tipografías y estilos generales
 google-forms/           ← script y guía del formulario de confirmación
 scripts/                ← utilidades (optimizar fotos)
